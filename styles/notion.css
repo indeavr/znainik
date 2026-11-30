@@ -538,30 +538,62 @@ html {
   color: var(--fg-color);
 }
 
-/* Article reading layout: the title, metadata and body share one measure. */
-.zn-article {
-  --article-muted: #68636e;
-  width: calc(720px + var(--page-padding-left) + var(--page-padding-right));
-  max-width: 100%;
-  font-size: clamp(17px, 1.25vw, 18px);
+/* -------------------------------------------------------------------------- */
+/* Article reading view                                                       */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * The title, the byline and the text share one 720px column. The text is set in a
+ * book face (Literata): 18px on phones, 20px on wide screens, about 60 characters
+ * a line, on the warm page colour rather than white. Likes, views and sharing wait
+ * at the end of the article (ArticleEnd); nothing sits beside the text.
+ */
+/* Set on the whole page so the end of the article (outside main) shares it. */
+.notion-app:has(.zn-article) {
+  --bg-color: var(--page-bg);
+  --article-fg: #2b2731;
+  --article-heading: #1d1a21;
+  --article-muted: #6b6570;
+  --article-quote: #48424e;
+  --article-rule: rgba(43, 39, 49, 0.12);
 }
 
-.dark-mode .zn-article {
-  --article-muted: #b7b5bf;
+/* Dark mode: warm off-white, a little dimmer than pure white, against glare. */
+.dark-mode .notion-app:has(.zn-article),
+.notion-app.dark-mode:has(.zn-article) {
+  --article-fg: #dcd8d0;
+  --article-heading: #f2eee7;
+  --article-muted: #aaa5ae;
+  --article-quote: #cbc6bd;
+  --article-rule: rgba(255, 255, 255, 0.1);
+}
+
+.zn-article {
+  /* --font-reading comes with the article (lib/fonts/reading.ts) */
+  --font-reading-stack: var(--font-reading), 'Iowan Old Style', Georgia,
+    'Times New Roman', serif;
+  --fg-color: var(--article-fg);
+  width: calc(
+    var(--notion-max-width) + var(--page-padding-left) +
+      var(--page-padding-right)
+  );
+  max-width: 100%;
+  font-size: clamp(18px, 1rem + 0.3vw, 20px);
 }
 
 .zn-article .notion-title {
+  color: var(--article-heading);
   font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1.18;
+  line-height: 1.16;
   text-wrap: balance;
   margin-bottom: 20px;
 }
 
 .zn-article-header {
   width: 100%;
-  margin-bottom: 24px;
+  margin-bottom: 36px;
   padding-bottom: 28px;
-  border-bottom: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--article-rule);
 }
 
 .zn-article-topics,
@@ -593,15 +625,20 @@ html {
 }
 
 .zn-article-byline {
-  gap: 6px 16px;
+  gap: 4px 0;
   color: var(--article-muted);
   font-size: 14px;
   line-height: 1.6;
 }
 
+.zn-article-byline > * + *::before {
+  content: '·';
+  margin-inline: 0.65em;
+}
+
 .zn-article-author {
   font-weight: 600;
-  color: var(--fg-color);
+  color: var(--article-heading);
 }
 
 .zn-article .notion-page-content {
@@ -614,29 +651,161 @@ html {
   max-width: 100%;
   flex: 0 0 100%;
   overflow-wrap: anywhere;
+  color: var(--article-fg);
+  font-family: var(--font-reading-stack);
+  line-height: 1.7;
+  font-kerning: normal;
+}
+
+/* Data, links to elsewhere and captions keep the interface sans. */
+.zn-article
+  .notion-page-content-inner
+  :is(
+    .notion-simple-table,
+    .notion-bookmark,
+    .notion-asset-caption,
+    .notion-table-of-contents,
+    .notion-collection
+  ) {
+  font-family: var(--font-sans-stack);
 }
 
 .zn-article .notion-text {
-  padding-block: 0.4em;
-  line-height: 1.8;
+  padding-block: 0.42em;
+  line-height: inherit;
+  text-wrap: pretty;
+}
+
+.zn-article .notion-page-content-inner :is(b, strong) {
+  font-weight: 600;
+}
+
+/* Empty lines typed in Notion stay a short pause instead of a hole. */
+.zn-article .notion-blank {
+  min-height: 0;
+  height: 0.5em;
+  padding: 0;
+  margin: 0;
 }
 
 .zn-article :is(.notion-h1, .notion-h2, .notion-h3) {
-  line-height: 1.35;
-  margin-top: 1.7em;
-  margin-bottom: 0.5em;
+  color: var(--article-heading);
+  line-height: 1.3;
+  margin-top: 1.9em;
+  margin-bottom: 0.55em;
   text-wrap: balance;
 }
 
+.zn-article .notion-h1 {
+  font-size: 1.6em;
+}
+
+.zn-article .notion-h2 {
+  font-size: 1.38em;
+}
+
+.zn-article .notion-h3 {
+  font-size: 1.18em;
+}
+
 .zn-article .notion-quote {
-  font-size: 1.1em;
-  line-height: 1.7;
+  margin-block: 0.8em;
+  padding: 0.1em 0 0.1em 1.05em;
+  color: var(--article-quote);
+  font-size: 1.04em;
+  line-height: 1.65;
+}
+
+.zn-article .notion-list li {
+  padding-block: 0.25em;
+}
+
+.zn-article .notion-list li::marker {
+  color: var(--article-muted);
+}
+
+.zn-article .notion-callout {
+  margin-block: 1em;
+  padding: 1em 1.15em 1em 0.9em;
+  border-radius: 14px;
+}
+
+.zn-article .notion-callout .notion-text {
+  padding-block: 0.15em;
+}
+
+/* Toggles: a light frame and a chevron that turns when open. */
+.zn-article .notion-toggle {
+  margin-block: 0.5em;
+  padding: 0 0.9em;
+  border: 1px solid var(--article-rule);
+  border-radius: 12px;
+}
+
+.zn-article .notion-toggle > summary {
+  position: relative;
+  display: block;
+  padding: 0.65em 0 0.65em 1.5em;
+  list-style: none;
+}
+
+.zn-article .notion-toggle > summary::-webkit-details-marker {
+  display: none;
+}
+
+.zn-article .notion-toggle > summary::before {
+  content: '';
+  position: absolute;
+  top: 1.27em;
+  left: 0.25em;
+  width: 0.45em;
+  height: 0.45em;
+  border-right: 2px solid var(--article-muted);
+  border-bottom: 2px solid var(--article-muted);
+  transform: rotate(-45deg);
+  transition: transform 160ms ease;
+}
+
+.zn-article .notion-toggle[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.zn-article .notion-toggle > summary:hover::before {
+  border-color: var(--brand);
+}
+
+.zn-article .notion-toggle > div {
+  margin-left: 1.5em;
+  padding-bottom: 0.6em;
+}
+
+.zn-article .notion-asset-wrapper {
+  margin-block: 1.25em;
 }
 
 .zn-article .notion-asset-caption {
   color: var(--article-muted);
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.55;
+}
+
+@media (max-width: 600px) {
+  .zn-article .notion-page-content-inner {
+    line-height: 1.65;
+  }
+
+  .zn-article .notion-quote {
+    padding-left: 0.85em;
+  }
+
+  /* Narrow screens: give the words in a callout the width, not the frame. */
+  .zn-article .notion-callout {
+    padding: 0.8em 0.8em 0.8em 0.6em;
+  }
+
+  .zn-article .notion-toggle {
+    padding-inline: 0.6em;
+  }
 }
 
 .zn-article :is(a, button, summary):focus-visible {

@@ -33,8 +33,8 @@ export function ShareButtons({ title, url }: { title: string; url: string }) {
   }, [url])
 
   return (
-    <div className='zn-article-extras zn-share'>
-      <span className='zn-share-label'>Сподели:</span>
+    <div className='zn-share'>
+      <span className='zn-share-label'>Сподели</span>
 
       <a
         className='zn-share-btn'
