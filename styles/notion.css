@@ -548,7 +548,12 @@ html {
  * a line, on the warm page colour rather than white. Likes, views and sharing wait
  * at the end of the article (ArticleEnd); nothing sits beside the text.
  */
-/* Set on the whole page so the end of the article (outside main) shares it. */
+/*
+ * Colours, set on the whole page so the end of the article (outside main) shares
+ * them. Light: the warm page colour, white cards above it. Coloured text from
+ * Notion keeps its hue; orange, yellow, red and gray are deepened until they read
+ * at 4.5:1 or better. Callouts get soft, even tints of the colour picked in Notion.
+ */
 .notion-app:has(.zn-article) {
   --bg-color: var(--page-bg);
   --article-fg: #2b2731;
@@ -556,16 +561,62 @@ html {
   --article-muted: #6b6570;
   --article-quote: #48424e;
   --article-rule: rgba(43, 39, 49, 0.12);
+  --article-link-line: rgba(79, 70, 229, 0.4);
+  --article-code: #be185d;
+  --article-code-bg: rgba(127, 122, 107, 0.1);
+
+  --notion-gray: var(--article-muted);
+  --notion-orange: #b45309;
+  --notion-yellow: #946200;
+  --notion-red: #c93a36;
+
+  --notion-gray_background_co: #f3f0e9;
+  --notion-brown_background_co: #f5eee8;
+  --notion-orange_background_co: #fbeee2;
+  --notion-yellow_background_co: #fbf3dd;
+  --notion-teal_background_co: #edf3ec;
+  --notion-blue_background_co: #ecf1f4;
+  --notion-purple_background_co: #f2edf5;
+  --notion-pink_background_co: #f9edf0;
+  --notion-red_background_co: #fbece9;
 }
 
-/* Dark mode: warm off-white, a little dimmer than pure white, against glare. */
+/*
+ * Dark mode: the site's own slate (#1e2027), softer than near-black, with warm
+ * off-white text a little dimmer than pure white, against glare. Cards sit one
+ * step lighter than the page. Brown and purple text are lifted to read on it.
+ */
 .dark-mode .notion-app:has(.zn-article),
 .notion-app.dark-mode:has(.zn-article) {
+  --bg-color: #1e2027;
+  --surface: #252830;
+  --surface-soft: #2b2e37;
   --article-fg: #dcd8d0;
   --article-heading: #f2eee7;
   --article-muted: #aaa5ae;
   --article-quote: #cbc6bd;
   --article-rule: rgba(255, 255, 255, 0.1);
+  --article-link-line: rgba(165, 180, 252, 0.45);
+  --article-code: #f9a8d4;
+  --article-code-bg: rgba(255, 255, 255, 0.07);
+
+  --notion-gray: var(--article-muted);
+  --notion-brown: #b08c78;
+  --notion-purple: #ac86e6;
+  /* Notion's own dark values, undoing the deeper ones the light page uses */
+  --notion-orange: rgb(255, 163, 68);
+  --notion-yellow: rgb(255, 220, 73);
+  --notion-red: rgb(255, 115, 105);
+
+  --notion-gray_background_co: #2c2f35;
+  --notion-brown_background_co: #342927;
+  --notion-orange_background_co: #39302b;
+  --notion-yellow_background_co: #39372b;
+  --notion-teal_background_co: #243135;
+  --notion-blue_background_co: #242f3b;
+  --notion-purple_background_co: #2d293c;
+  --notion-pink_background_co: #362636;
+  --notion-red_background_co: #392a2f;
 }
 
 .zn-article {
@@ -678,6 +729,21 @@ html {
 
 .zn-article .notion-page-content-inner :is(b, strong) {
   font-weight: 600;
+}
+
+/* Links: a quiet tinted underline; on hover the site's gradient line takes over. */
+.zn-article .notion-link {
+  border-color: var(--article-link-line);
+}
+
+.zn-article .notion-link:is(:hover, :focus) {
+  border-bottom-color: transparent;
+}
+
+/* Inline code serves as short coloured labels here; keep them legible in both modes. */
+.notion .zn-article .notion-page-content-inner .notion-inline-code {
+  color: var(--article-code);
+  background: var(--article-code-bg) !important;
 }
 
 /* Empty lines typed in Notion stay a short pause instead of a hole. */
