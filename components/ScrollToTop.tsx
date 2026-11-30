@@ -2,18 +2,27 @@ import cs from 'classnames'
 import * as React from 'react'
 
 /**
- * A floating button that appears once the reader has scrolled down and smoothly
- * returns them to the top of the page.
+ * A floating button that smoothly returns the reader to the top of the page. On a
+ * phone it would sit over the text, so it stays hidden while the reader scrolls
+ * down and shows when they scroll back up or near the end of the page.
  */
 export function ScrollToTop() {
   const [visible, setVisible] = React.useState(false)
 
   React.useEffect(() => {
     let ticking = false
+    let lastY = window.scrollY || document.documentElement.scrollTop
 
     function update() {
-      setVisible((window.scrollY || document.documentElement.scrollTop) > 600)
       ticking = false
+      const y = window.scrollY || document.documentElement.scrollTop
+      const delta = y - lastY
+      lastY = y
+      const nearEnd =
+        y + window.innerHeight * 2 >= document.documentElement.scrollHeight
+      if (y <= 600) setVisible(false)
+      else if (nearEnd || delta < -8) setVisible(true)
+      else if (delta > 8) setVisible(false)
     }
 
     function onScroll() {
