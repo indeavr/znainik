@@ -104,16 +104,17 @@ export function PageHead({
       <meta name='mobile-web-app-capable' content='yes' />
       <meta name='apple-mobile-web-app-status-bar-style' content='black' />
 
+      {/* The phone's browser bar takes the colour of the site header (--page-bg). */}
       <meta
         name='theme-color'
         media='(prefers-color-scheme: light)'
-        content='#fefffe'
+        content='#faf7f1'
         key='theme-color-light'
       />
       <meta
         name='theme-color'
         media='(prefers-color-scheme: dark)'
-        content='#2d3439'
+        content='#14151b'
         key='theme-color-dark'
       />
 
