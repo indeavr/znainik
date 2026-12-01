@@ -543,23 +543,26 @@ html {
 /* -------------------------------------------------------------------------- */
 
 /*
- * The title, the byline and the text share one 720px column. The text is set in a
- * book face (Literata): 18px on phones, 20px on wide screens, about 60 characters
- * a line, on the warm page colour rather than white. Likes, views and sharing wait
- * at the end of the article (ArticleEnd); nothing sits beside the text.
+ * The title, the byline and the text share one 720px column. The text is set in
+ * Noah, a calm sans with a small lowercase, so it runs larger than interface text:
+ * 20px on phones, 22px on wide screens, line height 1.6, about 40 characters a line
+ * on a phone and 70 on a wide screen. Likes, views and sharing wait at the end of
+ * the article (ArticleEnd); nothing sits beside the text.
  */
 /*
  * Colours, set on the whole page so the end of the article (outside main) shares
- * them. Light: the warm page colour, white cards above it. Coloured text from
- * Notion keeps its hue; orange, yellow, red and gray are deepened until they read
- * at 4.5:1 or better. Callouts get soft, even tints of the colour picked in Notion.
+ * them. Noah's strokes are thin, so its text is a touch darker in light mode and a
+ * touch brighter in dark mode than interface text. Light: the warm page colour,
+ * white cards above it. Coloured text from Notion keeps its hue; orange, yellow,
+ * red and gray are deepened until they read at 4.5:1 or better. Callouts get
+ * soft, even tints of the colour picked in Notion.
  */
 .notion-app:has(.zn-article) {
   --bg-color: var(--page-bg);
-  --article-fg: #2b2731;
+  --article-fg: #232029;
   --article-heading: #1d1a21;
   --article-muted: #6b6570;
-  --article-quote: #48424e;
+  --article-quote: #403a46;
   --article-rule: rgba(43, 39, 49, 0.12);
   --article-link-line: rgba(79, 70, 229, 0.4);
   --article-code: #be185d;
@@ -591,10 +594,10 @@ html {
   --bg-color: #1e2027;
   --surface: #252830;
   --surface-soft: #2b2e37;
-  --article-fg: #dcd8d0;
+  --article-fg: #e4e0d9;
   --article-heading: #f2eee7;
   --article-muted: #aaa5ae;
-  --article-quote: #cbc6bd;
+  --article-quote: #d2cdc5;
   --article-rule: rgba(255, 255, 255, 0.1);
   --article-link-line: rgba(165, 180, 252, 0.45);
   --article-code: #f9a8d4;
@@ -621,15 +624,14 @@ html {
 
 .zn-article {
   /* --font-reading comes with the article (lib/fonts/reading.ts) */
-  --font-reading-stack: var(--font-reading), 'Iowan Old Style', Georgia,
-    'Times New Roman', serif;
+  --font-reading-stack: var(--font-reading), Arial, sans-serif;
   --fg-color: var(--article-fg);
   width: calc(
     var(--notion-max-width) + var(--page-padding-left) +
       var(--page-padding-right)
   );
   max-width: 100%;
-  font-size: clamp(18px, 1rem + 0.3vw, 20px);
+  font-size: clamp(20px, 1.05rem + 0.45vw, 22px);
 }
 
 .zn-article .notion-title {
@@ -704,7 +706,7 @@ html {
   overflow-wrap: anywhere;
   color: var(--article-fg);
   font-family: var(--font-reading-stack);
-  line-height: 1.7;
+  line-height: 1.6;
   font-kerning: normal;
 }
 
@@ -722,13 +724,13 @@ html {
 }
 
 .zn-article .notion-text {
-  padding-block: 0.42em;
+  padding-block: 0.45em;
   line-height: inherit;
   text-wrap: pretty;
 }
 
 .zn-article .notion-page-content-inner :is(b, strong) {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* Links: a quiet tinted underline; on hover the site's gradient line takes over. */
@@ -762,24 +764,39 @@ html {
   text-wrap: balance;
 }
 
+/* Empty lines right under a heading would pull it away from the text it introduces. */
+.zn-article :is(.notion-h + .notion-blank, .notion-h + .notion-blank + .notion-blank) {
+  display: none;
+}
+
+/* A heading straight under another one (empty lines between included) stays close to it. */
+.zn-article
+  :is(
+    .notion-h + .notion-h,
+    .notion-h + .notion-blank + .notion-h,
+    .notion-h + .notion-blank + .notion-blank + .notion-h
+  ) {
+  margin-top: 0.5em;
+}
+
+/* Lora's lowercase is larger than Noah's, so headings need less of a step up. */
 .zn-article .notion-h1 {
-  font-size: 1.6em;
+  font-size: 1.5em;
 }
 
 .zn-article .notion-h2 {
-  font-size: 1.38em;
+  font-size: 1.3em;
 }
 
 .zn-article .notion-h3 {
-  font-size: 1.18em;
+  font-size: 1.12em;
 }
 
 .zn-article .notion-quote {
   margin-block: 0.8em;
   padding: 0.1em 0 0.1em 1.05em;
   color: var(--article-quote);
-  font-size: 1.04em;
-  line-height: 1.65;
+  font-size: 1.02em;
 }
 
 .zn-article .notion-list li {
@@ -798,6 +815,14 @@ html {
 
 .zn-article .notion-callout .notion-text {
   padding-block: 0.15em;
+}
+
+/*
+ * The icon sits level with the first line of the callout's text. Its own font is
+ * 1.3em, so 0.95em of text (padding plus half a 1.6 line) is 0.95em / 1.3 here.
+ */
+.zn-article .notion-callout > .notion-page-icon-inline {
+  margin-top: calc(0.95em / 1.3 - 11px);
 }
 
 /* Toggles: a light frame and a chevron that turns when open. */
@@ -822,7 +847,7 @@ html {
 .zn-article .notion-toggle > summary::before {
   content: '';
   position: absolute;
-  top: 1.27em;
+  top: 1.3em;
   left: 0.25em;
   width: 0.45em;
   height: 0.45em;
@@ -856,10 +881,6 @@ html {
 }
 
 @media (max-width: 600px) {
-  .zn-article .notion-page-content-inner {
-    line-height: 1.65;
-  }
-
   .zn-article .notion-quote {
     padding-left: 0.85em;
   }

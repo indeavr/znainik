@@ -1,14 +1,19 @@
-import { Literata } from 'next/font/google'
+import localFont from 'next/font/local'
 
 /**
- * Article text: a book face made for long reading on screens. Its plain Cyrillic
- * letter shapes keep the body familiar; the Lora headings keep their Bulgarian
- * forms. Declared here rather than in _app, so only the pages that render Notion
- * content load and preload it.
+ * Article text: Noah, a calm sans, in its four real cuts (no synthetic bold or
+ * italic). Its lowercase is small for its size, so articles set it larger than
+ * the interface text. Declared here rather than in _app, so only the pages that
+ * render Notion content load it. Where the files come from: ./noah/SOURCE.md.
  */
-export const readingFont = Literata({
-  subsets: ['latin', 'cyrillic'],
+export const readingFont = localFont({
+  src: [
+    { path: './noah/noah-regular.woff2', weight: '400', style: 'normal' },
+    { path: './noah/noah-regularitalic.woff2', weight: '400', style: 'italic' },
+    { path: './noah/noah-bold.woff2', weight: '700', style: 'normal' },
+    { path: './noah/noah-bolditalic.woff2', weight: '700', style: 'italic' }
+  ],
   variable: '--font-reading',
   display: 'swap',
-  style: ['normal', 'italic']
+  fallback: ['Arial', 'sans-serif']
 })

@@ -17,6 +17,7 @@ import { useSearchParam } from 'react-use'
 
 import type * as types from '@/lib/types'
 import { getAuthor } from '@/lib/authors'
+import { blankSpaceOnlyParagraphs } from '@/lib/blank-paragraphs'
 import * as config from '@/lib/config'
 import { readingFont } from '@/lib/fonts/reading'
 import { getArticleTags } from '@/lib/get-articles'
@@ -266,6 +267,13 @@ export function NotionPage({
   const isBlogPost =
     block?.type === 'page' && block?.parent_table === 'collection'
 
+  // In articles, a paragraph of only spaces reads as the short pause of an empty line.
+  const renderedRecordMap = React.useMemo(
+    () =>
+      isBlogPost && recordMap ? blankSpaceOnlyParagraphs(recordMap) : recordMap,
+    [isBlogPost, recordMap]
+  )
+
   const showTableOfContents = !!isBlogPost
   const minTableOfContentsItems = 3
 
@@ -389,7 +397,7 @@ export function NotionPage({
         )}
         darkMode={darkModeForDom}
         components={components}
-        recordMap={recordMap}
+        recordMap={renderedRecordMap ?? recordMap}
         rootPageId={site.rootNotionPageId}
         rootDomain={site.domain}
         fullPage={!isLiteMode}
