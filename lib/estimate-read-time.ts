@@ -16,7 +16,6 @@ const TEXT_BLOCK_TYPES = new Set([
   'bulleted_list',
   'numbered_list',
   'to_do',
-  'toggle',
   'callout',
   'quote',
   'alias'
@@ -73,9 +72,14 @@ function getBlockContentStats(
       case 'sub_sub_header':
         stats.numWords += countWordsInText(getBlockTitle(child, recordMap))
         break
-      
-      case 'callout':
+
+      // A toggle starts closed, so only its title is read on the way through. What it
+      // hides is extra, like the contents of a toggle heading (headings never recurse).
       case 'toggle':
+        stats.numWords += countWordsInText(getBlockTitle(child, recordMap))
+        break
+
+      case 'callout':
       case 'to_do':
       case 'bulleted_list':
       case 'numbered_list':
@@ -83,7 +87,7 @@ function getBlockContentStats(
         stats.numWords += countWordsInText(getBlockTitle(child, recordMap))
         recurse = true
         break
-      
+
       case 'code': {
         stats.numImages += 2
         const code = getTextContent(child.properties?.title)
@@ -93,18 +97,18 @@ function getBlockContentStats(
       case 'bookmark':
         stats.numImages += 0.25
         break
-      
+
       case 'table':
       case 'collection_view':
         stats.numImages += 2
         break
-      
+
       case 'column':
       case 'column_list':
       case 'transclusion_container':
         recurse = true
         break
-      
+
       case 'transclusion_reference': {
         const refId = child.format?.transclusion_reference_pointer?.id
         if (refId) {
@@ -123,7 +127,6 @@ function getBlockContentStats(
           recurse = true
         }
         break
-      
     }
 
     if (recurse) {
