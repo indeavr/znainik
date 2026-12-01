@@ -623,6 +623,33 @@ html {
   --notion-red_background_co: #392a2f;
 }
 
+/*
+ * The cover has golden proportions. It replaces react-notion-x's strip, which was 30%
+ * of the window high: 4.4 : 1 on a desktop, hiding most of each picture.
+ * - Wide screens: a golden banner, φ² : 1 (2.618 : 1), 458px high at the full 1200px.
+ * - Upright screens such as phones: a golden rectangle, φ : 1.
+ * On a short window the cover gives way so the title still shows on the first
+ * screen, but it never drops below the old 30%.
+ */
+.notion-app:has(.zn-article) {
+  --zn-cover-room: max(30vh, 100vh - 290px);
+  --zn-cover-h: min(calc(min(100vw, 1200px) / 2.618), var(--zn-cover-room));
+}
+
+@media (orientation: portrait) {
+  .notion-app:has(.zn-article) {
+    --zn-cover-h: min(calc(min(100vw, 1200px) / 1.618), var(--zn-cover-room));
+  }
+}
+
+.notion-app:has(.zn-article) .notion-page-cover-wrapper,
+.notion-app:has(.zn-article) .notion-page-cover-wrapper span,
+.notion-app:has(.zn-article) .notion-page-cover-wrapper img {
+  height: var(--zn-cover-h) !important;
+  min-height: var(--zn-cover-h) !important;
+  max-height: var(--zn-cover-h) !important;
+}
+
 .zn-article {
   /* --font-reading comes with the article (lib/fonts/reading.ts) */
   --font-reading-stack: var(--font-reading), Arial, sans-serif;
