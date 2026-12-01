@@ -17,7 +17,9 @@ import { useSearchParam } from 'react-use'
 
 import type * as types from '@/lib/types'
 import { getAuthor } from '@/lib/authors'
+import { blankSpaceOnlyParagraphs } from '@/lib/blank-paragraphs'
 import * as config from '@/lib/config'
+import { readingFont } from '@/lib/fonts/reading'
 import { getArticleTags } from '@/lib/get-articles'
 import { getNotionBlockValue } from '@/lib/get-notion-block-value'
 import {
@@ -31,6 +33,7 @@ import { getCanonicalPageUrl, mapPageUrl } from '@/lib/map-page-url'
 import { searchNotion } from '@/lib/search-notion'
 import { useDarkMode } from '@/lib/use-dark-mode'
 
+import { ArticleEnd } from './ArticleEnd'
 import { ArticleHeader } from './ArticleHeader'
 import { AuthorCard } from './AuthorCard'
 import { CommentSection } from './comments/CommentSection'
@@ -42,7 +45,6 @@ import { Page404 } from './Page404'
 import { PageAside } from './PageAside'
 import { PageHead } from './PageHead'
 import { RelatedPosts } from './RelatedPosts'
-import { ShareButtons } from './ShareButtons'
 import styles from './styles.module.css'
 import { ZoomGuard } from './ZoomGuard'
 
@@ -265,6 +267,13 @@ export function NotionPage({
   const isBlogPost =
     block?.type === 'page' && block?.parent_table === 'collection'
 
+  // In articles, a paragraph of only spaces reads as the short pause of an empty line.
+  const renderedRecordMap = React.useMemo(
+    () =>
+      isBlogPost && recordMap ? blankSpaceOnlyParagraphs(recordMap) : recordMap,
+    [isBlogPost, recordMap]
+  )
+
   const showTableOfContents = !!isBlogPost
   const minTableOfContentsItems = 3
 
@@ -297,12 +306,19 @@ export function NotionPage({
     const articleTitle =
       block && recordMap ? getBlockTitle(block, recordMap) : ''
 
+    // After the last paragraph: react and share, meet the author, then the talk
+    // and further reading.
     return (
       <>
-        <hr className='zn-divider' />
-        <ShareButtons title={articleTitle || ''} url={canonicalPageUrl || ''} />
-        {pageId && <CommentSection pageId={pageId} />}
+        {block && (
+          <ArticleEnd
+            engagementId={block.id}
+            title={articleTitle || ''}
+            url={canonicalPageUrl || ''}
+          />
+        )}
         <AuthorCard author={author} />
+        {pageId && <CommentSection pageId={pageId} />}
         {pageId && <RelatedPosts pageId={pageId} articles={relatedArticles} />}
         <Newsletter />
         <Footer />
@@ -376,12 +392,12 @@ export function NotionPage({
         }
         bodyClassName={cs(
           styles.notion,
-          isBlogPost && 'zn-article',
+          isBlogPost && ['zn-article', readingFont.variable],
           pageId === site.rootNotionPageId && 'index-page'
         )}
         darkMode={darkModeForDom}
         components={components}
-        recordMap={recordMap}
+        recordMap={renderedRecordMap ?? recordMap}
         rootPageId={site.rootNotionPageId}
         rootDomain={site.domain}
         fullPage={!isLiteMode}

@@ -538,30 +538,116 @@ html {
   color: var(--fg-color);
 }
 
-/* Article reading layout: the title, metadata and body share one measure. */
-.zn-article {
-  --article-muted: #68636e;
-  width: calc(720px + var(--page-padding-left) + var(--page-padding-right));
-  max-width: 100%;
-  font-size: clamp(17px, 1.25vw, 18px);
+/* -------------------------------------------------------------------------- */
+/* Article reading view                                                       */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * The title, the byline and the text share one 720px column. The text is set in
+ * Noah, a calm sans with a small lowercase, so it runs larger than interface text:
+ * 20px on phones, 21px on wide screens, line height 1.6. That matches the old Inter
+ * 17px / 18px line for line: about 40 characters a line on a phone, 75 on a wide
+ * screen. Likes, views and sharing wait at the end of the article (ArticleEnd);
+ * nothing sits beside the text.
+ */
+/*
+ * Colours, set on the whole page so the end of the article (outside main) shares
+ * them. Noah's strokes are thin, so its text is a touch darker in light mode and a
+ * touch brighter in dark mode than interface text. Light: the warm page colour,
+ * white cards above it. Coloured text from Notion keeps its hue; orange, yellow,
+ * red and gray are deepened until they read at 4.5:1 or better. Callouts get
+ * soft, even tints of the colour picked in Notion.
+ */
+.notion-app:has(.zn-article) {
+  --bg-color: var(--page-bg);
+  --article-fg: #232029;
+  --article-heading: #1d1a21;
+  --article-muted: #6b6570;
+  --article-quote: #403a46;
+  --article-rule: rgba(43, 39, 49, 0.12);
+  --article-link-line: rgba(79, 70, 229, 0.4);
+  --article-code: #be185d;
+  --article-code-bg: rgba(127, 122, 107, 0.1);
+
+  --notion-gray: var(--article-muted);
+  --notion-orange: #b45309;
+  --notion-yellow: #946200;
+  --notion-red: #c93a36;
+
+  --notion-gray_background_co: #f3f0e9;
+  --notion-brown_background_co: #f5eee8;
+  --notion-orange_background_co: #fbeee2;
+  --notion-yellow_background_co: #fbf3dd;
+  --notion-teal_background_co: #edf3ec;
+  --notion-blue_background_co: #ecf1f4;
+  --notion-purple_background_co: #f2edf5;
+  --notion-pink_background_co: #f9edf0;
+  --notion-red_background_co: #fbece9;
 }
 
-.dark-mode .zn-article {
-  --article-muted: #b7b5bf;
+/*
+ * Dark mode: the site's own slate (#1e2027), softer than near-black, with warm
+ * off-white text a little dimmer than pure white, against glare. Cards sit one
+ * step lighter than the page. Brown and purple text are lifted to read on it.
+ */
+.dark-mode .notion-app:has(.zn-article),
+.notion-app.dark-mode:has(.zn-article) {
+  --bg-color: #1e2027;
+  --surface: #252830;
+  --surface-soft: #2b2e37;
+  --article-fg: #e4e0d9;
+  --article-heading: #f2eee7;
+  --article-muted: #aaa5ae;
+  --article-quote: #d2cdc5;
+  --article-rule: rgba(255, 255, 255, 0.1);
+  --article-link-line: rgba(165, 180, 252, 0.45);
+  --article-code: #f9a8d4;
+  --article-code-bg: rgba(255, 255, 255, 0.07);
+
+  --notion-gray: var(--article-muted);
+  --notion-brown: #b08c78;
+  --notion-purple: #ac86e6;
+  /* Notion's own dark values, undoing the deeper ones the light page uses */
+  --notion-orange: rgb(255, 163, 68);
+  --notion-yellow: rgb(255, 220, 73);
+  --notion-red: rgb(255, 115, 105);
+
+  --notion-gray_background_co: #2c2f35;
+  --notion-brown_background_co: #342927;
+  --notion-orange_background_co: #39302b;
+  --notion-yellow_background_co: #39372b;
+  --notion-teal_background_co: #243135;
+  --notion-blue_background_co: #242f3b;
+  --notion-purple_background_co: #2d293c;
+  --notion-pink_background_co: #362636;
+  --notion-red_background_co: #392a2f;
+}
+
+.zn-article {
+  /* --font-reading comes with the article (lib/fonts/reading.ts) */
+  --font-reading-stack: var(--font-reading), Arial, sans-serif;
+  --fg-color: var(--article-fg);
+  width: calc(
+    var(--notion-max-width) + var(--page-padding-left) +
+      var(--page-padding-right)
+  );
+  max-width: 100%;
+  font-size: clamp(20px, 1.1rem + 0.3vw, 21px);
 }
 
 .zn-article .notion-title {
+  color: var(--article-heading);
   font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1.18;
+  line-height: 1.16;
   text-wrap: balance;
   margin-bottom: 20px;
 }
 
 .zn-article-header {
   width: 100%;
-  margin-bottom: 24px;
+  margin-bottom: 36px;
   padding-bottom: 28px;
-  border-bottom: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--article-rule);
 }
 
 .zn-article-topics,
@@ -593,15 +679,20 @@ html {
 }
 
 .zn-article-byline {
-  gap: 6px 16px;
+  gap: 4px 0;
   color: var(--article-muted);
   font-size: 14px;
   line-height: 1.6;
 }
 
+.zn-article-byline > * + *::before {
+  content: '·';
+  margin-inline: 0.65em;
+}
+
 .zn-article-author {
   font-weight: 600;
-  color: var(--fg-color);
+  color: var(--article-heading);
 }
 
 .zn-article .notion-page-content {
@@ -614,29 +705,195 @@ html {
   max-width: 100%;
   flex: 0 0 100%;
   overflow-wrap: anywhere;
+  color: var(--article-fg);
+  font-family: var(--font-reading-stack);
+  line-height: 1.6;
+  font-kerning: normal;
+}
+
+/* Data, links to elsewhere and captions keep the interface sans. */
+.zn-article
+  .notion-page-content-inner
+  :is(
+    .notion-simple-table,
+    .notion-bookmark,
+    .notion-asset-caption,
+    .notion-table-of-contents,
+    .notion-collection
+  ) {
+  font-family: var(--font-sans-stack);
 }
 
 .zn-article .notion-text {
-  padding-block: 0.4em;
-  line-height: 1.8;
+  padding-block: 0.45em;
+  line-height: inherit;
+  text-wrap: pretty;
+}
+
+.zn-article .notion-page-content-inner :is(b, strong) {
+  font-weight: 700;
+}
+
+/* Links: a quiet tinted underline; on hover the site's gradient line takes over. */
+.zn-article .notion-link {
+  border-color: var(--article-link-line);
+}
+
+.zn-article .notion-link:is(:hover, :focus) {
+  border-bottom-color: transparent;
+}
+
+/* Inline code serves as short coloured labels here; keep them legible in both modes. */
+.notion .zn-article .notion-page-content-inner .notion-inline-code {
+  color: var(--article-code);
+  background: var(--article-code-bg) !important;
+}
+
+/* Empty lines typed in Notion stay a short pause instead of a hole. */
+.zn-article .notion-blank {
+  min-height: 0;
+  height: 0.5em;
+  padding: 0;
+  margin: 0;
 }
 
 .zn-article :is(.notion-h1, .notion-h2, .notion-h3) {
-  line-height: 1.35;
-  margin-top: 1.7em;
-  margin-bottom: 0.5em;
+  color: var(--article-heading);
+  line-height: 1.3;
+  margin-top: 1.9em;
+  margin-bottom: 0.55em;
   text-wrap: balance;
 }
 
+/* Empty lines right under a heading would pull it away from the text it introduces. */
+.zn-article :is(.notion-h + .notion-blank, .notion-h + .notion-blank + .notion-blank) {
+  display: none;
+}
+
+/* A heading straight under another one (empty lines between included) stays close to it. */
+.zn-article
+  :is(
+    .notion-h + .notion-h,
+    .notion-h + .notion-blank + .notion-h,
+    .notion-h + .notion-blank + .notion-blank + .notion-h
+  ) {
+  margin-top: 0.5em;
+}
+
+/* Lora's lowercase is larger than Noah's, so headings need less of a step up. */
+.zn-article .notion-h1 {
+  font-size: 1.5em;
+}
+
+.zn-article .notion-h2 {
+  font-size: 1.3em;
+}
+
+.zn-article .notion-h3 {
+  font-size: 1.12em;
+}
+
 .zn-article .notion-quote {
-  font-size: 1.1em;
-  line-height: 1.7;
+  margin-block: 0.8em;
+  padding: 0.1em 0 0.1em 1.05em;
+  color: var(--article-quote);
+  font-size: 1.02em;
+}
+
+.zn-article .notion-list li {
+  padding-block: 0.25em;
+}
+
+.zn-article .notion-list li::marker {
+  color: var(--article-muted);
+}
+
+.zn-article .notion-callout {
+  margin-block: 1em;
+  padding: 1em 1.15em 1em 0.9em;
+  border-radius: 14px;
+}
+
+.zn-article .notion-callout .notion-text {
+  padding-block: 0.15em;
+}
+
+/*
+ * The icon sits level with the first line of the callout's text. Its own font is
+ * 1.3em, so 0.95em of text (padding plus half a 1.6 line) is 0.95em / 1.3 here.
+ */
+.zn-article .notion-callout > .notion-page-icon-inline {
+  margin-top: calc(0.95em / 1.3 - 11px);
+}
+
+/* Toggles: a light frame and a chevron that turns when open. */
+.zn-article .notion-toggle {
+  margin-block: 0.5em;
+  padding: 0 0.9em;
+  border: 1px solid var(--article-rule);
+  border-radius: 12px;
+}
+
+.zn-article .notion-toggle > summary {
+  position: relative;
+  display: block;
+  padding: 0.65em 0 0.65em 1.5em;
+  list-style: none;
+}
+
+.zn-article .notion-toggle > summary::-webkit-details-marker {
+  display: none;
+}
+
+.zn-article .notion-toggle > summary::before {
+  content: '';
+  position: absolute;
+  top: 1.3em;
+  left: 0.25em;
+  width: 0.45em;
+  height: 0.45em;
+  border-right: 2px solid var(--article-muted);
+  border-bottom: 2px solid var(--article-muted);
+  transform: rotate(-45deg);
+  transition: transform 160ms ease;
+}
+
+.zn-article .notion-toggle[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.zn-article .notion-toggle > summary:hover::before {
+  border-color: var(--brand);
+}
+
+.zn-article .notion-toggle > div {
+  margin-left: 1.5em;
+  padding-bottom: 0.6em;
+}
+
+.zn-article .notion-asset-wrapper {
+  margin-block: 1.25em;
 }
 
 .zn-article .notion-asset-caption {
   color: var(--article-muted);
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.55;
+}
+
+@media (max-width: 600px) {
+  .zn-article .notion-quote {
+    padding-left: 0.85em;
+  }
+
+  /* Narrow screens: give the words in a callout the width, not the frame. */
+  .zn-article .notion-callout {
+    padding: 0.8em 0.8em 0.8em 0.6em;
+  }
+
+  .zn-article .notion-toggle {
+    padding-inline: 0.6em;
+  }
 }
 
 .zn-article :is(a, button, summary):focus-visible {

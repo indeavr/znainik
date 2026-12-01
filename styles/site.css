@@ -1015,11 +1015,12 @@
 /* Article extras: reading time, related, share, newsletter                  */
 /* -------------------------------------------------------------------------- */
 
+/* Same column as the text, with the page gutters on phones (not edge to edge). */
 .zn-article-extras {
   max-width: var(--notion-max-width, 720px);
   margin: 0 auto;
   padding-inline: 0;
-  width: 100%;
+  width: calc(100% - var(--page-padding-left) - var(--page-padding-right));
 }
 
 .zn-meta-row {
@@ -1033,31 +1034,18 @@
   margin: 4px 0 8px;
 }
 
-.zn-divider {
-  border: none;
-  height: 1px;
-  margin: 32px 0;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--border-strong) 20%,
-    var(--border-strong) 80%,
-    transparent
-  );
-}
-
 .zn-share {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin: 24px 0;
 }
 
 .zn-share-label {
-  font-weight: 600;
-  color: var(--fg-color-3);
   margin-right: 4px;
+  color: var(--article-muted, var(--fg-color-3));
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .zn-share-btn {
@@ -1065,18 +1053,19 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: 999px;
   border: 1px solid var(--border-soft);
-  background: var(--surface);
-  color: var(--fg-color);
+  background: transparent;
+  color: var(--article-muted, var(--fg-color-3));
   cursor: pointer;
-  transition: transform 180ms ease, border-color 180ms ease, color 180ms ease;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease;
 }
 
 .zn-share-btn:hover {
-  transform: translateY(-2px);
   border-color: var(--brand);
-  color: var(--brand);
+  color: var(--brand-strong);
 }
 
 .zn-related {
@@ -1231,69 +1220,65 @@
 /* Article engagement (likes + views) + author                               */
 /* -------------------------------------------------------------------------- */
 
-/* One instance: inline beneath the byline, a reading rail when space allows. */
-.zn-article-engagement {
-  margin-top: 22px;
+/*
+ * The end of an article (ArticleEnd): the heart and the view count on the left,
+ * sharing on the right, between two thin rules. It shows once, after the text;
+ * counts appear only when there is something to count.
+ */
+.zn-article-end {
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding-block: 14px;
+  border-block: 1px solid var(--article-rule, var(--border-soft));
 }
 
 .zn-engage {
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-}
-
-.zn-engage-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 4px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--article-muted);
+  gap: 10px 16px;
 }
 
-.zn-engage-btn,
-.zn-engage-views {
-  display: flex;
+.zn-engage-like {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-width: 44px;
   min-height: 44px;
-  padding: 8px 12px;
-  font-size: 20px;
-  line-height: 1;
-}
-
-.zn-engage-btn {
-  border: 0;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   background: transparent;
-  color: var(--article-muted);
+  color: var(--article-muted, var(--fg-color-3));
+  font: inherit;
+  line-height: 1;
   cursor: pointer;
   transition:
     color 160ms ease,
-    background-color 160ms ease;
+    border-color 160ms ease;
 }
 
-.zn-engage-btn.is-liked,
-.zn-engage-btn:hover:not(:disabled) {
+.zn-engage-like.is-liked,
+.zn-engage-like:hover:not(:disabled) {
   color: var(--brand-strong);
-  background: var(--surface-soft);
+  border-color: var(--brand);
 }
 
-.zn-engage-btn:disabled {
+.zn-engage-like:disabled {
   cursor: default;
 }
 
-.zn-engage-btn[aria-busy='true'] {
+.zn-engage-like[aria-busy='true'] {
   cursor: wait;
 }
 
 .zn-engage-heart {
   display: flex;
+  font-size: 20px;
 }
 
 .zn-engage-heart.is-bump {
@@ -1311,24 +1296,21 @@
 }
 
 .zn-engage-count {
-  min-width: 2ch;
-  font-size: 13px;
+  color: var(--article-fg, var(--fg-color));
+  font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  text-align: center;
   white-space: nowrap;
 }
 
-.zn-engage-divider {
-  width: 1px;
-  height: 22px;
-  background: var(--border-strong);
+.zn-engage-views {
+  color: var(--article-muted, var(--fg-color-3));
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 .zn-engage-error {
-  display: block;
-  max-width: 220px;
-  margin-top: 10px;
+  flex-basis: 100%;
   padding: 10px 12px;
   border: 1px solid var(--border-strong);
   border-radius: 10px;
@@ -1338,54 +1320,8 @@
   line-height: 1.5;
 }
 
-@media (min-width: 1300px) and (min-height: 300px) {
-  .zn-article-engagement {
-    /* The positioned Notion main bounds the rail to the article, not its header. */
-    position: absolute;
-    inset: 64px auto 50px -72px;
-    width: 68px;
-    margin: 0;
-    display: block;
-    pointer-events: none;
-  }
-
-  .zn-engage {
-    position: sticky;
-    top: calc(var(--header-height) + 32px);
-    width: 100%;
-    pointer-events: auto;
-  }
-
-  .zn-engage-controls {
-    flex-direction: column;
-    gap: 8px;
-    padding: 6px;
-  }
-
-  .zn-engage-btn,
-  .zn-engage-views {
-    flex-direction: column;
-    gap: 7px;
-    width: 100%;
-    padding: 12px 0;
-  }
-
-  .zn-engage-btn {
-    border-radius: 28px;
-  }
-  .zn-engage-divider {
-    width: 24px;
-    height: 1px;
-  }
-  .zn-engage-error {
-    position: absolute;
-    right: 0;
-    width: 200px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .zn-engage-btn {
+  .zn-engage-like {
     transition: none;
   }
   .zn-engage-heart.is-bump {
