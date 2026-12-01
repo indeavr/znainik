@@ -545,9 +545,10 @@ html {
 /*
  * The title, the byline and the text share one 720px column. The text is set in
  * Noah, a calm sans with a small lowercase, so it runs larger than interface text:
- * 20px on phones, 22px on wide screens, line height 1.6, about 40 characters a line
- * on a phone and 70 on a wide screen. Likes, views and sharing wait at the end of
- * the article (ArticleEnd); nothing sits beside the text.
+ * 20px on phones, 21px on wide screens, line height 1.6. That matches the old Inter
+ * 17px / 18px line for line: about 40 characters a line on a phone, 75 on a wide
+ * screen. Likes, views and sharing wait at the end of the article (ArticleEnd);
+ * nothing sits beside the text.
  */
 /*
  * Colours, set on the whole page so the end of the article (outside main) shares
@@ -631,7 +632,7 @@ html {
       var(--page-padding-right)
   );
   max-width: 100%;
-  font-size: clamp(20px, 1.05rem + 0.45vw, 22px);
+  font-size: clamp(20px, 1.1rem + 0.3vw, 21px);
 }
 
 .zn-article .notion-title {
