@@ -300,8 +300,10 @@
 .notion-orange_background,
 .notion-brown_background,
 .notion-gray_background {
-  padding: 0 0.5rem;
-  margin: 0 -0.5rem 0 -0.25rem;
+  /* No side padding or negative margins: Notion often splits one highlighted word
+     into several spans, and the overlap hid the letter before each one. */
+  padding: 0.08em 0;
+  margin: 0;
   border-radius: 0.5rem;
   border-bottom-left-radius: 0.125rem;
   box-decoration-break: clone;
@@ -376,7 +378,12 @@
   );
 }
 
-/* disable highlighting in dark mode */
+/*
+ * Highlighted text in dark mode: Notion's own dark highlight colours, a touch lighter
+ * so each one stands out on the slate page (at least 1.3 : 1 against it). Body text
+ * reads at 7.5 : 1 or more on all of them, and coloured text at 4.7 : 1 or more.
+ * The starter kit used to switch highlights off here, so they vanished.
+ */
 .dark-mode .notion-red_background,
 .dark-mode .notion-pink_background,
 .dark-mode .notion-blue_background,
@@ -386,10 +393,36 @@
 .dark-mode .notion-orange_background,
 .dark-mode .notion-brown_background,
 .dark-mode .notion-gray_background {
-  padding: 0;
-  margin: 0;
-  border-radius: 0;
-  background: none !important;
+  border-radius: 0.2em;
+  background-image: none;
+}
+
+.dark-mode .notion-gray_background {
+  background-color: #363940;
+}
+.dark-mode .notion-brown_background {
+  background-color: #4a3228;
+}
+.dark-mode .notion-orange_background {
+  background-color: #563a24;
+}
+.dark-mode .notion-yellow_background {
+  background-color: #4f4128;
+}
+.dark-mode .notion-teal_background {
+  background-color: #243f33;
+}
+.dark-mode .notion-blue_background {
+  background-color: #173c52;
+}
+.dark-mode .notion-purple_background {
+  background-color: #3d2f4c;
+}
+.dark-mode .notion-pink_background {
+  background-color: #4e2c3d;
+}
+.dark-mode .notion-red_background {
+  background-color: #522e2b;
 }
 
 /* if you don't want rounded page icon images, remove this */
@@ -604,13 +637,19 @@ html {
   --article-code: #f9a8d4;
   --article-code-bg: rgba(255, 255, 255, 0.07);
 
-  --notion-gray: var(--article-muted);
-  --notion-brown: #b08c78;
-  --notion-purple: #ac86e6;
-  /* Notion's own dark values, undoing the deeper ones the light page uses */
+  /*
+   * Notion's dark text colours, lifted where needed so each one also reads on every
+   * highlight colour below (4.7 : 1 or more). Orange and yellow are Notion's own.
+   */
+  --notion-gray: #bdb8c1;
+  --notion-brown: #d3ab95;
   --notion-orange: rgb(255, 163, 68);
   --notion-yellow: rgb(255, 220, 73);
-  --notion-red: rgb(255, 115, 105);
+  --notion-teal: #6fcab9;
+  --notion-blue: #7cbbe3;
+  --notion-purple: #c2a5f3;
+  --notion-pink: #f597c7;
+  --notion-red: #ff958c;
 
   --notion-gray_background_co: #2c2f35;
   --notion-brown_background_co: #342927;
