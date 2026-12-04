@@ -30,6 +30,16 @@ const createNextConfig = (phase) =>
     },
     async redirects() {
       return [
+        // The library moved to izvor.azaira.bg when it was renamed Извор. Pages on
+        // the old address move for good, path and query kept. /api stays on both
+        // addresses: Guardian Circle reads /api/articles there and refuses
+        // redirects. /_next stays too, for tabs opened before the move.
+        {
+          source: '/:path((?!api/|_next/).*)',
+          has: [{ type: 'host', value: 'znainik.azaira.bg' }],
+          destination: 'https://izvor.azaira.bg/:path',
+          permanent: true
+        },
         { source: '/index', destination: '/', permanent: true },
         { source: '/feed.xml', destination: '/feed', permanent: true },
         { source: '/dao/page', destination: '/dao', permanent: true },
