@@ -8,7 +8,7 @@ export default siteConfig({
   rootNotionSpaceId: null,
 
   // basic site info (required)
-  name: 'Знайник · Азайра',
+  name: 'Извор · Азайра',
   domain: 'znainik.azaira.bg',
   author: 'MarDaRaTin',
 

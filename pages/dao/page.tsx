@@ -34,7 +34,7 @@ export default function OraclePage() {
 
       <nav className={styles.navigation}>
         <Link href="/" className={styles.backLink}>
-          ← Към Знайник
+          ← Към Извор
         </Link>
       </nav>
 
