@@ -85,7 +85,7 @@ void test('RSS keeps stable GUIDs, Bulgarian language and undated articles witho
     ],
     {
       origin,
-      name: 'Знайник',
+      name: 'Извор',
       description: 'Знание',
       author: 'Автор по подразбиране'
     }

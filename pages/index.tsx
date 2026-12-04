@@ -9,6 +9,8 @@ import { Footer } from '@/components/Footer'
 import { Newsletter } from '@/components/Newsletter'
 import { PageHead } from '@/components/PageHead'
 import { SiteHeader } from '@/components/SiteHeader'
+import { SpringDrop } from '@/components/spring/SpringDrop'
+import { SpringCredit, SpringField } from '@/components/spring/SpringField'
 import { loadArticles } from '@/lib/article-catalog'
 import { searchArticles } from '@/lib/article-search'
 import * as config from '@/lib/config'
@@ -128,7 +130,7 @@ export default function HomePage({ articles, tags }: HomeProps) {
       <PageHead
         site={site}
         url={`https://${site.domain}/`}
-        title='Знайник — статии за себепознание, внимание и Дао'
+        title='Извор — статии за себепознание, внимание и Дао'
         description={config.description}
       />
       <script
@@ -138,81 +140,88 @@ export default function HomePage({ articles, tags }: HomeProps) {
       <SiteHeader active='home' />
 
       <main className='zn-page-main'>
-        <section
-          className='zn-container zn-library-intro'
-          aria-labelledby='library-title'
-        >
-          <div className='zn-library-heading'>
-            <div>
-              <p className='zn-library-eyebrow'>Библиотеката на Азайра</p>
-              <h1 id='library-title'>
-                Знайник<span aria-hidden='true'>.</span>
-              </h1>
-            </div>
-            <p className='zn-library-intention'>
-              За вниманието, творчеството
-              <br className='zn-desktop-break' /> и изкуството да живеем.
-            </p>
-          </div>
-          <form
-            className='zn-library-search'
-            role='search'
-            aria-label='Търсене в библиотеката'
-            onSubmit={(event) => {
-              event.preventDefault()
-              void showResults(draft, topic)
-            }}
+        <div className='iz-source'>
+          <SpringField />
+          <section
+            className='zn-container zn-library-intro'
+            aria-labelledby='library-title'
           >
-            <SearchIcon />
-            <label htmlFor='library-search' className='sr-only'>
-              Търси по дума или тема
-            </label>
-            <input
-              ref={input}
-              id='library-search'
-              type='search'
-              placeholder='Търси по дума или тема…'
-              autoComplete='off'
-              enterKeyHint='search'
-              maxLength={200}
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-            />
-            <button type='submit'>
-              Търси <span aria-hidden='true'>→</span>
-            </button>
-          </form>
-          {tags.length > 0 && (
-            <nav className='zn-library-topics' aria-label='Бърз избор на тема'>
-              <div id='library-topics'>
-                {(allTopics ? tags : tags.slice(0, 6)).map(({ tag }) => (
-                  <button
-                    key={tag}
-                    type='button'
-                    aria-pressed={topic === tag}
-                    onClick={() =>
-                      void showResults(draft, topic === tag ? '' : tag)
-                    }
-                  >
-                    {tag}
-                  </button>
-                ))}
+            <div className='zn-library-heading'>
+              <div>
+                <p className='zn-library-eyebrow'>Библиотеката на Азайра</p>
+                <h1 id='library-title'>
+                  Извор
+                  <SpringDrop />
+                </h1>
               </div>
-              {tags.length > 6 && (
-                <button
-                  className='zn-library-topics-toggle'
-                  type='button'
-                  aria-expanded={allTopics}
-                  aria-controls='library-topics'
-                  onClick={() => setAllTopics((value) => !value)}
-                >
-                  {allTopics ? 'По-малко теми' : 'Всички теми'}{' '}
-                  <span aria-hidden='true'>{allTopics ? '−' : '+'}</span>
-                </button>
-              )}
-            </nav>
-          )}
-        </section>
+              <p className='zn-library-intention'>
+                За вниманието, творчеството
+                <br className='zn-desktop-break' /> и изкуството да живеем.
+              </p>
+            </div>
+            <form
+              className='zn-library-search'
+              role='search'
+              aria-label='Търсене в библиотеката'
+              onSubmit={(event) => {
+                event.preventDefault()
+                void showResults(draft, topic)
+              }}
+            >
+              <SearchIcon />
+              <label htmlFor='library-search' className='sr-only'>
+                Търси по дума или тема
+              </label>
+              <input
+                ref={input}
+                id='library-search'
+                type='search'
+                placeholder='Търси по дума или тема…'
+                autoComplete='off'
+                enterKeyHint='search'
+                maxLength={200}
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+              />
+              <button type='submit'>
+                Търси <span aria-hidden='true'>→</span>
+              </button>
+            </form>
+            {tags.length > 0 && (
+              <nav
+                className='zn-library-topics'
+                aria-label='Бърз избор на тема'
+              >
+                <div id='library-topics'>
+                  {(allTopics ? tags : tags.slice(0, 6)).map(({ tag }) => (
+                    <button
+                      key={tag}
+                      type='button'
+                      aria-pressed={topic === tag}
+                      onClick={() =>
+                        void showResults(draft, topic === tag ? '' : tag)
+                      }
+                    >
+                      {tag}
+                    </button>
+                  ))}
+                </div>
+                {tags.length > 6 && (
+                  <button
+                    className='zn-library-topics-toggle'
+                    type='button'
+                    aria-expanded={allTopics}
+                    aria-controls='library-topics'
+                    onClick={() => setAllTopics((value) => !value)}
+                  >
+                    {allTopics ? 'По-малко теми' : 'Всички теми'}{' '}
+                    <span aria-hidden='true'>{allTopics ? '−' : '+'}</span>
+                  </button>
+                )}
+              </nav>
+            )}
+          </section>
+        </div>
 
         {!filtering && featured.length > 0 && (
           <section
@@ -386,6 +395,7 @@ export default function HomePage({ articles, tags }: HomeProps) {
           </section>
         )}
         {!filtering && <Newsletter />}
+        <SpringCredit />
       </main>
       <Footer />
     </div>
