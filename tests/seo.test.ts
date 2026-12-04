@@ -17,7 +17,7 @@ import {
   serializeJsonLd
 } from '../lib/seo'
 
-const origin = 'https://znainik.azaira.bg'
+const origin = 'https://izvor.azaira.bg'
 const article = (overrides: Partial<Article> = {}): Article => ({
   pageId: '1234-5678',
   slug: 'есенция',
@@ -97,7 +97,7 @@ void test('RSS keeps stable GUIDs, Bulgarian language and undated articles witho
   assert.ok(xml.includes('xmlns:media="http://search.yahoo.com/mrss/"'))
   assert.ok(
     xml.includes(
-      '<media:content url="https://znainik.azaira.bg/api/social-image?id=1234-5678" medium="image">'
+      '<media:content url="https://izvor.azaira.bg/api/social-image?id=1234-5678" medium="image">'
     )
   )
   assert.ok(xml.includes('<category><![CDATA[Дух]]></category>'))
