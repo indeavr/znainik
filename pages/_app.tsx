@@ -20,7 +20,7 @@ import { IconContext } from '@react-icons/all-files'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import cs from 'classnames'
-import { Inter, Lora } from 'next/font/google'
+import { Cormorant_Garamond, Inter, Lora } from 'next/font/google'
 import { useRouter } from 'next/router'
 import * as React from 'react'
 
@@ -52,6 +52,16 @@ const fontSerif = Lora({
   variable: '--font-serif',
   display: 'swap',
   weight: ['500', '600', '700']
+})
+
+// The name „Извор“ alone, in the header and on the home page: a calligraphic italic
+// that flows like water, with Bulgarian letter forms. One weight, Cyrillic only.
+const fontWordmark = Cormorant_Garamond({
+  subsets: ['cyrillic'],
+  variable: '--font-wordmark',
+  display: 'swap',
+  weight: '600',
+  style: 'italic'
 })
 
 // Only run bootstrap on client side
@@ -103,7 +113,14 @@ function App({ Component, pageProps }: AppProps) {
 
   return (
     <IconContext.Provider value={{ style: { verticalAlign: 'middle' } }}>
-      <div className={cs('app-root', fontSans.variable, fontSerif.variable)}>
+      <div
+        className={cs(
+          'app-root',
+          fontSans.variable,
+          fontSerif.variable,
+          fontWordmark.variable
+        )}
+      >
         <ReadingProgress />
         <RouteLoading />
         <Component {...liveProps} />

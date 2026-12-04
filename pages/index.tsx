@@ -149,7 +149,7 @@ export default function HomePage({ articles, tags }: HomeProps) {
             <div className='zn-library-heading'>
               <div>
                 <p className='zn-library-eyebrow'>Библиотеката на Азайра</p>
-                <h1 id='library-title'>
+                <h1 id='library-title' className='iz-wordmark'>
                   Извор
                   <SpringDrop />
                 </h1>
