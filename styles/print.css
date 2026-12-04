@@ -24,12 +24,22 @@
   .zn-article-tools,
   .zn-article-contents,
   .notion-aside,
+  .zn-author-card,
   .zn-comments,
   .zn-related,
   .zn-newsletter,
   [class^='styles_footer'],
   .zn-article-end > :not(.zn-print-source) {
     display: none !important;
+  }
+
+  /* One column of plain blocks: Chrome breaks flex layouts across pages badly
+     (the end of the article landed on top of its last section). */
+  .notion-frame,
+  .notion-page-scroller,
+  .notion-page,
+  .notion-page-content {
+    display: block !important;
   }
 
   .zn-article {
@@ -129,6 +139,17 @@
 
   .zn-article details > summary::-webkit-details-marker {
     display: none;
+  }
+
+  /* The rings-on-water divider is a mask, which paper renders as a bar. */
+  .zn-article .notion-hr {
+    height: 0;
+    margin: 14pt 0;
+    border: 0;
+    border-top: 1px solid #ccc;
+    background: none;
+    -webkit-mask: none;
+    mask: none;
   }
 
   .zn-article-end {
