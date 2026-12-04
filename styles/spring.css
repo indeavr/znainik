@@ -122,6 +122,35 @@
   stroke-width: 2.2;
 }
 
+/*
+ * „Извор“ in its own face, in the header and on the home page: Cormorant Garamond
+ * italic (--font-wordmark, pages/_app.tsx), calligraphic and flowing like water,
+ * with Bulgarian letter forms. Its small x-height needs a larger size than Lora.
+ */
+.iz-wordmark {
+  font-family: var(--font-wordmark), var(--font-serif-stack);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.zn-brand .iz-wordmark {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.zn-library-heading h1.iz-wordmark {
+  font-size: clamp(54px, 7vw, 84px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 640px) {
+  .zn-library-heading h1.iz-wordmark {
+    font-size: 60px;
+  }
+}
+
 /* The photo's credit, near the end of the home page */
 .iz-credit {
   margin-block: 8px 28px;
