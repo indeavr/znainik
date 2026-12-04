@@ -1,0 +1,25 @@
+{
+  "name": "Извор · Запазени",
+  "short_name": "Запазени",
+  "description": "Статиите от Извор, запазени за четене без интернет.",
+  "id": "/zapazeni",
+  "start_url": "/zapazeni",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/logo/logo-circle.png",
+      "type": "image/png",
+      "sizes": "500x500"
+    },
+    {
+      "src": "/logo/logo-square-big.png",
+      "type": "image/png",
+      "sizes": "500x500",
+      "purpose": "any maskable"
+    }
+  ],
+  "theme_color": "#1e1b4b",
+  "background_color": "#1e1b4b",
+  "display": "standalone",
+  "lang": "bg"
+}

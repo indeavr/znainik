@@ -6,6 +6,10 @@ export default class MyDocument extends Document {
   override render() {
     const icon = brand.logos.icon
     const appIcon = brand.logos.appIcon
+    const manifest =
+      this.props.__NEXT_DATA__.page === '/zapazeni'
+        ? '/zapazeni.webmanifest'
+        : '/manifest.json'
 
     return (
       <Html lang='bg'>
@@ -17,7 +21,7 @@ export default class MyDocument extends Document {
           <link rel='icon' type='image/png' sizes='180x180' href={appIcon} />
           <link rel='icon' type='image/png' sizes='512x512' href={appIcon} />
 
-          <link rel='manifest' href='/manifest.json' />
+          <link rel='manifest' href={manifest} />
 
           <link rel='preconnect' href='https://fonts.googleapis.com' />
           <link

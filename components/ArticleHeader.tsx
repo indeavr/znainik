@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { type ExtendedRecordMap, type PageBlock } from 'notion-types'
-import { getPageTableOfContents, uuidToId } from 'notion-utils'
+import { getBlockTitle, getPageTableOfContents, uuidToId } from 'notion-utils'
 import * as React from 'react'
 
 import { estimateReadTimeMinutes } from '@/lib/estimate-read-time'
@@ -10,6 +10,8 @@ import {
   getPageAuthorName,
   getPagePublishedTimestamp
 } from '@/lib/get-page-meta'
+
+import { ArticleTools } from './ArticleTools'
 
 /**
  * Reader-facing metadata; editorial fields stay in Notion for ordering.
@@ -51,6 +53,10 @@ export function ArticleHeader({
           {readMinutes > 0 && <span>{readMinutes} мин четене</span>}
         </div>
       )}
+      <ArticleTools
+        title={getBlockTitle(block, recordMap)}
+        minutes={readMinutes}
+      />
       {toc.length >= 3 && (
         <details ref={contents} className='zn-article-contents'>
           <summary>Съдържание</summary>
