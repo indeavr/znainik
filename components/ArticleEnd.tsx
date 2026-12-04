@@ -18,6 +18,9 @@ export function ArticleEnd({
     <footer className='zn-article-extras zn-article-end'>
       <ArticleEngagement pageId={engagementId} />
       <ShareButtons title={title} url={url} />
+      <p className='zn-print-source'>
+        От Извор: <span>{url}</span>
+      </p>
     </footer>
   )
 }
