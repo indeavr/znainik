@@ -9,7 +9,7 @@ export default siteConfig({
 
   // basic site info (required)
   name: 'Извор · Азайра',
-  domain: 'znainik.azaira.bg',
+  domain: 'izvor.azaira.bg',
   author: 'MarDaRaTin',
 
   // open graph metadata (optional)
