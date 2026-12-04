@@ -81,16 +81,14 @@ export default function ArticleArchive({
   const origin = `https://${site.domain}`
   const url = `${origin}${articleArchivePath(page)}`
   const title =
-    page === 1
-      ? 'Всички статии · Знайник'
-      : `Статии — страница ${page} · Знайник`
+    page === 1 ? 'Всички статии · Извор' : `Статии — страница ${page} · Извор`
   return (
     <div className='zn-page zn-library'>
       <PageHead
         site={site}
         title={title}
         url={url}
-        description={`Статии и есенции за себепознание, внимание, творчество и Дао. Разгледай библиотеката на Знайник${page > 1 ? ` — страница ${page}` : ''}.`}
+        description={`Статии и есенции за себепознание, внимание, творчество и Дао. Разгледай всички статии в Извор${page > 1 ? ` — страница ${page}` : ''}.`}
       />
       <script
         type='application/ld+json'

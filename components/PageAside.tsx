@@ -4,7 +4,7 @@ import { PageSocial } from './PageSocial'
 
 /**
  * The aside beside a page. Articles keep only their contents list: the old Twitter like and
- * retweet buttons pointed people away from Знайник.
+ * retweet buttons pointed people away from Извор.
  */
 export function PageAside({
   block,

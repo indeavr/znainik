@@ -95,7 +95,7 @@ export default function TaoTeChingOracle() {
           onClick={() => window.location.href = '/'}
           className={styles.backButton}
         >
-          Обратно към Знайник
+          Обратно към Извор
         </motion.button>
       </div>
       

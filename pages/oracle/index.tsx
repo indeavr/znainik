@@ -63,8 +63,8 @@ export default function OraclePage({ cards: oracleCards }: OracleProps) {
   return (
     <div className={styles.container}>
       <PageHead
-        title='Оракул | Знайник · Азайра'
-        description='Изтегли карта от оракула на Знайник и открий есенция за размисъл и вдъхновение.'
+        title='Оракул | Извор · Азайра'
+        description='Изтегли карта от оракула в Извор и открий есенция за размисъл и вдъхновение.'
       />
 
       <div className={styles.backgroundImage} />
@@ -72,7 +72,7 @@ export default function OraclePage({ cards: oracleCards }: OracleProps) {
 
       <nav className={styles.navigation}>
         <Link href='/' className={styles.backLink}>
-          ← Към Знайник
+          ← Към Извор
         </Link>
       </nav>
 

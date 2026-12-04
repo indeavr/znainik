@@ -29,7 +29,7 @@ export function Newsletter() {
 
         if (res.ok) {
           setStatus('success')
-          setMessage('Благодарим! Вече си част от Знайник.')
+          setMessage('Благодарим! Вече си част от Извор.')
           setEmail('')
         } else {
           setStatus('error')

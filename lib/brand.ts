@@ -1,5 +1,5 @@
 /**
- * Azaira / Знайник brand assets.
+ * Azaira / Извор brand assets.
  *
  * Asset guide (all under /public/logo):
  * - header:        logo-symbol-big — crisp dragonfly for nav (dark tile)
@@ -9,8 +9,8 @@
  * - lockup:        logo-circle-sign — symbol + AZAIRA in a circle
  */
 export const brand = {
-  siteName: 'Знайник',
-  alt: 'Azaira Знайник',
+  siteName: 'Извор',
+  alt: 'Azaira Извор',
   logos: {
     header: '/logo/logo-symbol-big.png',
     wordmark: '/logo/logo-sign-transparent.png',

@@ -8,6 +8,7 @@ import 'styles/notion.css' // global style overrides for notion
 import 'styles/prism-theme.css' // global style overrides for prism theme (optional)
 import 'styles/site.css' // marketing / knowledge-base UI (home, tags, palette, etc.)
 import 'styles/library.css' // curated article library
+import 'styles/spring.css' // Извор: the spring's colour, the home background, dividers
 import 'styles/story.css' // interactive story-game experience (приказки)
 import 'styles/tales.css' // the four tales on /prikazki
 import 'styles/comments.css' // community comments + auth
