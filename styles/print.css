@@ -62,12 +62,10 @@
     print-color-adjust: exact;
   }
 
-  /* The cover is a band at the top, not half of the first page. */
-  .notion-page-cover-wrapper,
-  .notion-page-cover-wrapper > span {
-    height: 7cm !important;
-    min-height: 0 !important;
-    max-height: 7cm !important;
+  /* The cover is a band at the top, not half of the first page
+     (styles/notion.css sizes it from the window through --zn-cover-h). */
+  .notion-app:has(.zn-article) {
+    --zn-cover-h: 6.5cm !important;
   }
 
   .notion-page-cover {
@@ -94,6 +92,20 @@
 
   .zn-article img {
     max-width: 100% !important;
+  }
+
+  /* Pictures at most 12 cm high, in their own proportions, so a tall one does not
+     leave half a page empty before it. The hidden sizer sets the box. */
+  .notion-asset-wrapper-image > div {
+    height: auto !important;
+    align-items: center;
+  }
+
+  .notion-asset-wrapper-image img[aria-hidden='true'],
+  .notion-asset-wrapper-image > div > img {
+    width: auto !important;
+    max-height: 12cm !important;
+    object-fit: contain;
   }
 
   .zn-article p,

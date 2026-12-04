@@ -29,9 +29,6 @@
   font: 500 13px/1.4 var(--font-sans-stack);
   text-decoration: none;
   cursor: pointer;
-  transition:
-    border-color 160ms ease,
-    color 160ms ease;
 }
 
 .zn-tool svg {
@@ -40,22 +37,55 @@
   height: 16px;
 }
 
-.zn-tool:hover:not(:disabled) {
-  border-color: var(--brand);
-  color: var(--brand-strong);
+@media (hover: hover) {
+  .zn-tool:hover:not(:disabled, [data-done]) {
+    border-color: var(--brand);
+    color: var(--brand-strong);
+  }
+}
+
+/* A tap answers at once, on phones too (hover never sticks there). */
+.zn-tool:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.zn-tool {
+  transition:
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 120ms ease;
 }
 
 .zn-tool:disabled {
   cursor: default;
 }
 
+/* While saving, the button fills from the left like water rising. */
 .zn-tool[aria-busy='true'] {
+  border-color: var(--spring-line);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--spring) 22%, var(--surface-soft))
+      var(--progress, 0%),
+    var(--surface-soft) var(--progress, 0%)
+  );
   font-variant-numeric: tabular-nums;
 }
 
 .zn-tool[data-done] {
   border-color: var(--spring-line);
+  background: color-mix(in srgb, var(--spring) 10%, var(--surface-soft));
   color: var(--spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zn-tool {
+    transition: none;
+  }
+
+  .zn-tool:active:not(:disabled) {
+    transform: none;
+  }
 }
 
 .zn-article-tools-note {
@@ -188,26 +218,61 @@ html[data-saved-copy] .zn-article-end > :not(.zn-print-source) {
   color: var(--brand-strong);
 }
 
+.zn-nowrap {
+  white-space: nowrap;
+}
+
 .zn-saved-meta {
   color: var(--article-muted, var(--fg-color-3));
   font-size: 13px;
 }
 
 .zn-saved-remove {
+  display: inline-grid;
   flex: none;
-  min-height: 36px;
-  padding: 6px 12px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: none;
   color: var(--article-muted, var(--fg-color-3));
-  font: 500 13px/1.4 var(--font-sans-stack);
   cursor: pointer;
 }
 
-.zn-saved-remove:hover {
-  border-color: var(--border-soft);
-  color: var(--fg-color);
+.zn-saved-remove svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (hover: hover) {
+  .zn-saved-remove:hover {
+    border-color: var(--border-soft);
+    color: var(--fg-color);
+  }
+}
+
+.zn-saved-undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 10px 10px 10px 16px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  font-size: 14px;
+}
+
+.zn-saved-undo button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--spring-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--spring);
+  font: 600 13px/1.4 var(--font-sans-stack);
+  cursor: pointer;
 }
 
 .zn-saved-hint {

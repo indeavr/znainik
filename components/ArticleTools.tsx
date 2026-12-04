@@ -35,6 +35,8 @@ export function ArticleTools({
   const [savedAt, setSavedAt] = React.useState<number | null>(null)
   const [isCopy, setIsCopy] = React.useState(false)
   const [online, setOnline] = React.useState(true)
+  // Set right after the reader saves, for the short note that says where it went.
+  const [justSaved, setJustSaved] = React.useState(false)
 
   React.useEffect(() => watchPrinting(), [])
 
@@ -83,6 +85,7 @@ export function ArticleTools({
       const saved = await saveArticle({ slug, title, minutes }, setProgress)
       setSavedAt(saved.savedAt)
       setState('saved')
+      setJustSaved(true)
     } catch {
       setFailed(true)
       setState('idle')
@@ -105,6 +108,11 @@ export function ArticleTools({
               onClick={() => void onSave()}
               disabled={state !== 'idle'}
               aria-busy={state === 'saving'}
+              style={
+                {
+                  '--progress': `${Math.round(progress * 100)}%`
+                } as React.CSSProperties
+              }
             >
               <IoCloudDownloadOutline aria-hidden='true' />
               {state === 'saving'
@@ -125,6 +133,12 @@ export function ArticleTools({
         </button>
       </div>
 
+      {justSaved && (
+        <p className='zn-article-tools-note' role='status'>
+          Готово: статията се чете и без интернет на това устройство.{' '}
+          <a href={SAVED_LIST_PATH}>Всички запазени</a>
+        </p>
+      )}
       {failed && (
         <p className='zn-article-tools-note' role='status'>
           Не се запази.{' '}

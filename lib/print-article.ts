@@ -25,13 +25,15 @@ function prepare(): void {
   ]
   for (const toggle of closed) toggle.open = true
 
-  const body = document.body
-  const dark = body.classList.contains('dark-mode')
-  if (dark) body.classList.replace('dark-mode', 'light-mode')
+  // The site and the Notion renderer each mark the dark theme on their own root.
+  const dark = [...document.querySelectorAll('.dark-mode')]
+  for (const element of dark)
+    element.classList.replace('dark-mode', 'light-mode')
 
   restore = () => {
     for (const toggle of closed) toggle.open = false
-    if (dark) body.classList.replace('light-mode', 'dark-mode')
+    for (const element of dark)
+      element.classList.replace('light-mode', 'dark-mode')
     restore = null
   }
 }
