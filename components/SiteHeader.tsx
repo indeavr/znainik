@@ -82,7 +82,7 @@ export function SiteHeader({ active }: { active?: string }) {
         <div className='zn-container zn-header-inner'>
         <Link href='/' className='zn-brand' aria-label={config.name}>
           <BrandLogo variant='header' priority />
-          <span>{brand.siteName}</span>
+          <span className='iz-wordmark'>{brand.siteName}</span>
         </Link>
 
         {/* Desktop navigation */}
