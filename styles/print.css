@@ -1,0 +1,151 @@
+/*
+ * An article on paper, or as a PDF from the print dialog („PDF“ under the byline,
+ * lib/print-article.ts): the text, its pictures and highlights, and where it came
+ * from. Nothing that is only for tapping. Loaded last, so it wins.
+ */
+
+@media print {
+  @page {
+    margin: 16mm 15mm 18mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  /* The site around the article, and what only works on a screen */
+  .zn-header,
+  .zn-breadcrumb,
+  .reading-progress,
+  .scroll-top,
+  .zn-route-loading,
+  .zn-cmdk-overlay,
+  .zn-article-tools,
+  .zn-article-contents,
+  .notion-aside,
+  .zn-comments,
+  .zn-related,
+  .zn-newsletter,
+  [class^='styles_footer'],
+  .zn-article-end > :not(.zn-print-source) {
+    display: none !important;
+  }
+
+  .zn-article {
+    --article-fg: #1d1a21;
+    --article-heading: #111;
+    --article-muted: #555;
+    width: 100% !important;
+    max-width: none !important;
+    color: #1d1a21;
+    font-size: 12pt;
+  }
+
+  .zn-article .notion-page {
+    padding: 0 !important;
+  }
+
+  .zn-article .notion-title {
+    font-size: 24pt;
+    line-height: 1.2;
+  }
+
+  .zn-article-header {
+    margin-bottom: 18pt;
+    padding-bottom: 12pt;
+  }
+
+  /* Highlights and coloured callouts carry meaning: keep their colours. */
+  .zn-article .notion-page-content {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* The cover is a band at the top, not half of the first page
+     (styles/notion.css sizes it from the window through --zn-cover-h). */
+  .notion-app:has(.zn-article) {
+    --zn-cover-h: 6.5cm !important;
+  }
+
+  .notion-page-cover {
+    object-fit: cover;
+  }
+
+  .zn-article :is(h1, h2, h3, .notion-h) {
+    break-after: avoid;
+  }
+
+  .zn-article
+    :is(
+      img,
+      figure,
+      .notion-asset-wrapper,
+      .notion-callout,
+      .notion-quote,
+      .notion-code,
+      .notion-simple-table,
+      .notion-bookmark
+    ) {
+    break-inside: avoid;
+  }
+
+  .zn-article img {
+    max-width: 100% !important;
+  }
+
+  /* Pictures at most 12 cm high, in their own proportions, so a tall one does not
+     leave half a page empty before it. The hidden sizer sets the box. */
+  .notion-asset-wrapper-image > div {
+    height: auto !important;
+    align-items: center;
+  }
+
+  .notion-asset-wrapper-image img[aria-hidden='true'],
+  .notion-asset-wrapper-image > div > img {
+    width: auto !important;
+    max-height: 12cm !important;
+    object-fit: contain;
+  }
+
+  .zn-article p,
+  .zn-article .notion-text {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .zn-article a,
+  .zn-article .notion-link {
+    border-bottom: 0;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: #999;
+  }
+
+  /* Toggles are opened for paper (lib/print-article.ts); their arrows mean nothing there. */
+  .zn-article details > summary {
+    list-style: none;
+  }
+
+  .zn-article details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .zn-article-end {
+    margin-top: 18pt;
+    padding-top: 0;
+    border: 0;
+  }
+
+  .zn-article-end::before {
+    display: none;
+  }
+
+  .zn-print-source {
+    display: block !important;
+    margin: 0;
+    color: #555;
+    font-size: 9.5pt;
+    word-break: break-all;
+  }
+}

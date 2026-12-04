@@ -40,6 +40,13 @@ const createNextConfig = (phase) =>
           destination: 'https://izvor.azaira.bg/:path',
           permanent: true
         },
+        // A saved copy opens from the device (public/zapazeni-sw.js); one that is
+        // not saved here goes on to the live article.
+        {
+          source: '/zapazeni/:slug',
+          destination: '/:slug',
+          permanent: false
+        },
         { source: '/index', destination: '/', permanent: true },
         { source: '/feed.xml', destination: '/feed', permanent: true },
         { source: '/dao/page', destination: '/dao', permanent: true },
