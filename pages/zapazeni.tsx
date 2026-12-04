@@ -1,4 +1,5 @@
 import { IoCloudOfflineOutline } from '@react-icons/all-files/io5/IoCloudOfflineOutline'
+import { IoTrashOutline } from '@react-icons/all-files/io5/IoTrashOutline'
 import * as React from 'react'
 
 import { Footer } from '@/components/Footer'
@@ -27,6 +28,28 @@ export default function SavedPage() {
   const [articles, setArticles] = React.useState<SavedArticle[] | null>(null)
   const [supported, setSupported] = React.useState(true)
   const [online, setOnline] = React.useState(true)
+  // Removing waits a few seconds, so a mistaken tap can be taken back.
+  const [removing, setRemoving] = React.useState<SavedArticle | null>(null)
+  const removeTimer = React.useRef<number | undefined>(undefined)
+
+  const finishRemoving = React.useCallback((article: SavedArticle | null) => {
+    window.clearTimeout(removeTimer.current)
+    if (article) void removeSaved(article.slug)
+  }, [])
+
+  const startRemoving = (article: SavedArticle) => {
+    finishRemoving(removing)
+    setRemoving(article)
+    removeTimer.current = window.setTimeout(() => {
+      setRemoving(null)
+      void removeSaved(article.slug)
+    }, 5000)
+  }
+
+  const undoRemoving = () => {
+    window.clearTimeout(removeTimer.current)
+    setRemoving(null)
+  }
 
   React.useEffect(() => {
     if (!canSaveOffline()) {
@@ -96,41 +119,56 @@ export default function SavedPage() {
             </p>
           ) : (
             <ul className='zn-saved-list'>
-              {articles.map((article) => (
-                <li key={article.slug} className='zn-saved-item'>
-                  <a
-                    className='zn-saved-link'
-                    href={savedCopyPath(article.slug)}
-                  >
-                    {article.cover ? (
-                      <img
-                        className='zn-saved-cover'
-                        src={article.cover}
-                        alt=''
-                        loading='lazy'
-                      />
-                    ) : (
-                      <span className='zn-saved-cover' aria-hidden='true' />
-                    )}
-                    <span className='zn-saved-text'>
-                      <span className='zn-saved-name'>{article.title}</span>
-                      <span className='zn-saved-meta'>
-                        {article.minutes > 0 && `${article.minutes} мин · `}
-                        запазена на {formatBulgarianDate(article.savedAt)}
+              {articles
+                .filter((article) => article.slug !== removing?.slug)
+                .map((article) => (
+                  <li key={article.slug} className='zn-saved-item'>
+                    <a
+                      className='zn-saved-link'
+                      href={savedCopyPath(article.slug)}
+                    >
+                      {article.cover ? (
+                        <img
+                          className='zn-saved-cover'
+                          src={article.cover}
+                          alt=''
+                          loading='lazy'
+                        />
+                      ) : (
+                        <span className='zn-saved-cover' aria-hidden='true' />
+                      )}
+                      <span className='zn-saved-text'>
+                        <span className='zn-saved-name'>{article.title}</span>
+                        <span className='zn-saved-meta'>
+                          {article.minutes > 0 && `${article.minutes} мин · `}
+                          запазена на{' '}
+                          <span className='zn-nowrap'>
+                            {formatBulgarianDate(article.savedAt)}
+                          </span>
+                        </span>
                       </span>
-                    </span>
-                  </a>
-                  <button
-                    type='button'
-                    className='zn-saved-remove'
-                    onClick={() => void removeSaved(article.slug)}
-                    aria-label={`Премахни „${article.title}“ от запазените`}
-                  >
-                    Премахни
-                  </button>
-                </li>
-              ))}
+                    </a>
+                    <button
+                      type='button'
+                      className='zn-saved-remove'
+                      onClick={() => startRemoving(article)}
+                      aria-label={`Премахни „${article.title}“ от запазените`}
+                      title='Премахни'
+                    >
+                      <IoTrashOutline aria-hidden='true' />
+                    </button>
+                  </li>
+                ))}
             </ul>
+          )}
+
+          {removing && (
+            <p className='zn-saved-undo' role='status'>
+              <span>„{removing.title}“ е премахната.</span>
+              <button type='button' onClick={undoRemoving}>
+                Върни
+              </button>
+            </p>
           )}
 
           {supported && articles && articles.length > 0 && (
