@@ -35,6 +35,7 @@ import { searchNotion } from '@/lib/search-notion'
 import { sharePicturePath } from '@/lib/share-picture'
 import { useDarkMode } from '@/lib/use-dark-mode'
 import { useHeadingInPlace } from '@/lib/use-heading-in-place'
+import { useWholeIcons } from '@/lib/use-whole-icons'
 
 import { ArticleEnd } from './ArticleEnd'
 import { ArticleHeader } from './ArticleHeader'
@@ -226,6 +227,7 @@ export function NotionPage({
   const router = useRouter()
   const lite = useSearchParam('lite')
   useHeadingInPlace()
+  useWholeIcons(pageId)
 
   const components = React.useMemo<Partial<NotionComponents>>(
     () => ({
