@@ -5,8 +5,7 @@ export const LIVE_CONTENT_ROUTES = new Set([
   '/tags',
   '/tags/[tag]',
   '/prikazki',
-  '/prikazki/[slug]',
-  '/oracle'
+  '/prikazki/[slug]'
 ])
 
 export const CONTENT_POLL_MS = 30_000

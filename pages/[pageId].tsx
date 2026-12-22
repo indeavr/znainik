@@ -8,6 +8,7 @@ import { domain, isDev, pageUrlOverrides, site } from '@/lib/config'
 import { type Article } from '@/lib/get-articles'
 import { getCanonicalPageUrl } from '@/lib/map-page-url'
 import { namePictures } from '@/lib/name-pictures'
+import { cardOfNotionPage } from '@/lib/oracle/notion-card'
 import { selectRelatedArticles } from '@/lib/related-articles'
 import { resolveNotionPage } from '@/lib/resolve-notion-page'
 import { keepArticleText } from '@/lib/search/text-store'
@@ -38,6 +39,12 @@ export const getStaticProps: GetStaticProps<PageProps, Params> = async (
 
     if (props.error?.statusCode === 404)
       return { notFound: true, revalidate: 60 }
+    // A process from Notion opens as its card in the oracle.
+    const card =
+      props.recordMap &&
+      props.pageId &&
+      cardOfNotionPage(props.recordMap, props.pageId)
+    if (card) return { redirect: { destination: card, permanent: true } }
     // Include recommendations in the initial HTML so crawlers and readers see them immediately.
     try {
       const articles = await loadArticles()
