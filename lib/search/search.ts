@@ -34,12 +34,19 @@ export interface SearchMatch {
   section?: { id: string; title: MarkedText }
 }
 
+/** A card of the oracle; the page does not have the list of them, as it has of the articles. */
+export interface CardMatch extends SearchMatch {
+  title: string
+  description: string
+}
+
 export interface SearchAnswer {
   matches: SearchMatch[]
   /** The question that was answered, when a word in it looked mistyped. */
   corrected?: string
   /** No article has every word, so these have only some of them. */
   partial?: boolean
+  cards?: CardMatch[]
 }
 
 type Field = 'title' | 'topics' | 'headings' | 'description' | 'text'

@@ -3,16 +3,15 @@ import * as React from 'react'
 
 import type { Article } from '@/lib/get-articles'
 import { fetchArticleFeed } from '@/lib/article-feed'
-import {
-  type ArticleResult,
-  askedFor,
-  useArticleSearch
-} from '@/lib/search/use-article-search'
+import { cardOfSlug } from '@/lib/oracle/oracle'
+import { askedFor, useArticleSearch } from '@/lib/search/use-article-search'
 
 import { ContentSkeleton } from './ContentSkeleton'
 import { articlePath, FoundText } from './FoundText'
+import { CardPicture } from './oracle/CardPicture'
 
 const SHOWN = 20
+const SHOWN_CARDS = 3
 
 /** Fired by header search triggers to open the palette programmatically. */
 export const OPEN_SEARCH_EVENT = 'zn:open-search'
@@ -25,7 +24,8 @@ export function openCommandPalette() {
 
 /**
  * A ⌘K / Ctrl+K command palette that searches all articles, at once by title and
- * topic and a moment later by their text, and jumps to the place.
+ * topic and a moment later by their text, and jumps to the place. The cards of the
+ * oracle come with the texts.
  */
 export function CommandPalette() {
   const router = useRouter()
@@ -128,13 +128,33 @@ export function CommandPalette() {
 
   const asked = askedFor(query)
   const search = useArticleSearch(articles, open ? asked : '')
-  const results = search.results.slice(0, SHOWN)
+  const articleResults = search.results
+    .slice(0, SHOWN)
+    .map(({ article, match }) => ({
+      slug: article.slug,
+      title: article.title,
+      icon: article.emoji || '✦',
+      sub: article.tags.join(' · ') || article.description,
+      match
+    }))
+  const cardResults = search.cards.slice(0, SHOWN_CARDS).map((match) => ({
+    slug: match.slug,
+    title: match.title,
+    icon: <CardPicture number={cardOfSlug(match.slug)} sizes='32px' />,
+    sub: match.description,
+    match
+  }))
+  // What is already on the list keeps its place. Without it the cards go before the articles
+  // that only mention the word: it may be the name of a card.
+  const results = search.results.some(({ match }) => !match)
+    ? [...articleResults, ...cardResults]
+    : [...cardResults, ...articleResults]
 
   const go = React.useCallback(
-    ({ article, match }: ArticleResult) => {
+    ({ slug, match }: (typeof results)[number]) => {
       setOpen(false)
       setQuery('')
-      void router.push(articlePath(article.slug, match))
+      void router.push(articlePath(slug, match))
     },
     [router]
   )
@@ -229,8 +249,8 @@ export function CommandPalette() {
             <p className='zn-cmdk-note' role='status'>
               {results.length === 0
                 ? search.isSearching
-                  ? 'Търся в текста на статиите…'
-                  : `Няма статии за „${asked}“. Опитай с друга дума.`
+                  ? 'Търся в текста…'
+                  : `Няма нищо за „${asked}“. Опитай с друга дума.`
                 : search.partial
                   ? 'Няма статия с всички тези думи. Най-близките:'
                   : search.corrected
@@ -240,14 +260,14 @@ export function CommandPalette() {
                       : ''}
             </p>
           )}
-          <div id='zn-cmdk-results' role='listbox' aria-label='Статии'>
+          <div id='zn-cmdk-results' role='listbox' aria-label='Намерено'>
             {!error &&
               results.map((result, index) => {
-                const { article, match } = result
+                const { slug, title, icon, sub, match } = result
                 return (
                   <button
                     type='button'
-                    key={article.pageId}
+                    key={slug}
                     id={`zn-cmdk-${index}`}
                     role='option'
                     aria-selected={index === activeIndex}
@@ -257,21 +277,15 @@ export function CommandPalette() {
                     onMouseEnter={() => setActiveIndex(index)}
                     onClick={() => go(result)}
                   >
-                    <span className='zn-cmdk-item-emoji'>
-                      {article.emoji || '✦'}
-                    </span>
+                    <span className='zn-cmdk-item-emoji'>{icon}</span>
                     <span className='zn-cmdk-item-text'>
-                      <span className='zn-cmdk-item-title'>
-                        {article.title}
-                      </span>
+                      <span className='zn-cmdk-item-title'>{title}</span>
                       {match?.excerpt ? (
                         <span className='zn-cmdk-item-found'>
                           <FoundText match={match} />
                         </span>
                       ) : (
-                        <span className='zn-cmdk-item-sub'>
-                          {article.tags.join(' · ') || article.description}
-                        </span>
+                        <span className='zn-cmdk-item-sub'>{sub}</span>
                       )}
                     </span>
                   </button>

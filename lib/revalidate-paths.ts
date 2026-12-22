@@ -6,12 +6,7 @@ import { getTagCounts, tagToSlug } from './get-articles'
 import { loadTales } from './get-stories-from-notion'
 
 /** Listing / hub routes — refreshed by `path=all` (no full sitemap crawl). */
-export const SHELL_PATHS = [
-  '/',
-  '/tags',
-  '/prikazki',
-  '/oracle'
-] as const
+export const SHELL_PATHS = ['/', '/tags', '/prikazki'] as const
 
 export type RevalidateResult = {
   path: string

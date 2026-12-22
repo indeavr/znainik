@@ -208,7 +208,7 @@ without remounting the page or resetting scroll. Explicit Notion removals return
 No manual `/api/revalidate` call or Notion webhook setup is required for this
 flow. This is polling, not instant push: an expired ISR response triggers a
 background regeneration, and a later check receives it. Articles use a 30-second
-ISR interval; home, tags, stories and oracle use 60 seconds. The article catalog
+ISR interval; home, tags and stories use 60 seconds. The article catalog
 has a separate 15-second server memo. Notion latency/rate limits can extend the
 update delay. The existing authenticated revalidation endpoint remains available.
 
@@ -224,10 +224,16 @@ build generation uses one worker and one page at a time to avoid Notion 429
 bursts. Search and related posts share a short-lived client feed cache, retry
 failures and show skeletons. Analytics SDKs load only when configured.
 
-The oracle sends only its 64 public card summaries, rather than a hidden Notion
-renderer and its full record map. Verified payload: approximately 12 KB instead
-of 2.4 MB. Long article/story bodies can still produce Next's large-page-data
-warnings; their actual content is preserved.
+The oracle does not read Notion. Its 64 readings are in `lib/oracle/cards.json`
+and are changed there by hand: they began as the texts of „Процес 1–64“ in Azaira
+(`content/life-map/process-readings.json`), without the parts about the
+questionnaire. The cards are in `public/oracle`, the paintings (all in the public
+domain, `lib/oracle/paintings.json`) in `public/oracle/kartini`. Import
+`lib/oracle/cards.ts` only in code for the server: the texts are half a megabyte.
+The pages of the cards in Notion are working notes and stay unpublished.
+
+Long article/story bodies can still produce Next's large-page-data warnings;
+their actual content is preserved.
 
 ### Verification
 
@@ -252,8 +258,8 @@ and `start`, or `NEXT_DIST_DIR=.next-qa-dev` for `dev`. This also avoids modifyi
 an existing build directory with different ownership.
 
 Browser regression checks: home → Cyrillic tag → article; search failure → retry,
-keyboard search and Escape; slow navigation feedback; story next/previous; oracle
-card open/close; mobile image loading/no overflow; a changed ISR JSON response
+keyboard search and Escape; slow navigation feedback; story next/previous; drawing
+an oracle card and opening it; mobile image loading/no overflow; a changed ISR JSON response
 appearing without scroll loss; a failed response followed by recovery. Use
 controlled browser response fixtures for edits/errors rather than changing live
 Notion content during QA.

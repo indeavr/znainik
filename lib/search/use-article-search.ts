@@ -2,7 +2,7 @@ import * as React from 'react'
 
 import type { Article } from '../get-articles'
 import { searchArticles } from '../article-search'
-import { type SearchAnswer, type SearchMatch } from './search'
+import { type CardMatch, type SearchAnswer, type SearchMatch } from './search'
 
 /** Long enough not to ask at every letter. */
 const PAUSE_MS = 250
@@ -15,6 +15,8 @@ export interface ArticleResult {
 
 export interface ArticleSearch {
   results: ArticleResult[]
+  /** The cards of the oracle that say it. */
+  cards: CardMatch[]
   /** The texts are still being searched, so more may come. */
   isSearching: boolean
   /** The texts could not be searched, only the titles, topics and summaries. */
@@ -83,6 +85,7 @@ export function useArticleSearch(
     if (!query) {
       return {
         results: near.map((article) => ({ article })),
+        cards: [],
         isSearching: false
       }
     }
@@ -93,7 +96,9 @@ export function useArticleSearch(
     const isSameWord =
       answer &&
       (query.startsWith(answer.query) || answer.query.startsWith(query))
-    const { matches, corrected, partial } = isSameWord ? answer.found : NOTHING
+    const { matches, cards, corrected, partial } = isSameWord
+      ? answer.found
+      : NOTHING
     const known = new Set(near.map(({ slug }) => slug))
     const bySlug = new Map(articles.map((article) => [article.slug, article]))
     const inTexts = matches.flatMap((match): ArticleResult[] => {
@@ -102,6 +107,7 @@ export function useArticleSearch(
     })
     return {
       results: [...near.map((article) => ({ article })), ...inTexts],
+      cards: cards ?? [],
       isSearching: !isAnswered,
       isIncomplete: isAnswered && !kept && latest?.failed,
       ...(isAnswered && !near.length && { corrected, partial })

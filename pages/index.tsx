@@ -8,6 +8,7 @@ import { ArticleCard } from '@/components/ArticleCard'
 import { ContentSkeleton } from '@/components/ContentSkeleton'
 import { Footer } from '@/components/Footer'
 import { Newsletter } from '@/components/Newsletter'
+import { FoundCards } from '@/components/oracle/FoundCards'
 import { PageHead } from '@/components/PageHead'
 import { SiteHeader } from '@/components/SiteHeader'
 import { SpringDrop } from '@/components/spring/SpringDrop'
@@ -20,6 +21,7 @@ import {
   getTagCounts,
   sortFeaturedArticles
 } from '@/lib/get-articles'
+import { cardPicture } from '@/lib/oracle/oracle'
 import { forgetOtherTexts } from '@/lib/search/text-store'
 import { askedFor, useArticleSearch } from '@/lib/search/use-article-search'
 import { articleArchivePath, serializeJsonLd } from '@/lib/seo'
@@ -88,9 +90,11 @@ export default function HomePage({ articles, tags }: HomeProps) {
         : !featuredIds.has(article.pageId)
     )
   }, [articles, featured, filtering, topic])
-  const { results, isSearching, isIncomplete, corrected, partial } =
+  const { results, cards, isSearching, isIncomplete, corrected, partial } =
     useArticleSearch(candidates, query)
   const visible = results.slice(0, limit)
+  // The cards have no topics, so a chosen one leaves them out.
+  const hasCards = cards.length > 0 && !topic
 
   async function updateFilters(
     nextQuery: string,
@@ -355,7 +359,7 @@ export default function HomePage({ articles, tags }: HomeProps) {
             </div>
           ) : isSearching ? (
             <ContentSkeleton cards />
-          ) : (
+          ) : hasCards ? null : (
             <div className='zn-library-empty'>
               <p>
                 {query
@@ -400,6 +404,8 @@ export default function HomePage({ articles, tags }: HomeProps) {
           )}
         </section>
 
+        {hasCards && <FoundCards cards={cards} />}
+
         {!filtering && (
           <section
             className='zn-container zn-library-section zn-library-explore'
@@ -420,6 +426,24 @@ export default function HomePage({ articles, tags }: HomeProps) {
                 <p>Герои, избори и истории, в които участваш.</p>
                 <span className='zn-library-text-link'>
                   Разгледай <span aria-hidden='true'>↗</span>
+                </span>
+              </div>
+            </Link>
+            <Link href='/oracle' className='zn-library-door'>
+              <div className='zn-library-door-image'>
+                <Image
+                  src={cardPicture(55)}
+                  alt=''
+                  fill
+                  sizes='(max-width: 640px) 110px, 200px'
+                />
+              </div>
+              <div>
+                <span className='zn-library-eyebrow'>Карта за твоя въпрос</span>
+                <h2>Оракул</h2>
+                <p>64 рисувани карти, всяка с напътствие и прочит.</p>
+                <span className='zn-library-text-link'>
+                  Изтегли карта <span aria-hidden='true'>↗</span>
                 </span>
               </div>
             </Link>

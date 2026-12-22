@@ -15,9 +15,6 @@
     "pages/tags/[tag].tsx": {
       "maxDuration": 60
     },
-    "pages/oracle/index.tsx": {
-      "maxDuration": 60
-    },
     "pages/prikazki/index.tsx": {
       "maxDuration": 60
     },
