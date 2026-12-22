@@ -21,7 +21,11 @@ export function Newsletter() {
   // An address the reader kept after the hint; it is not questioned twice.
   const kept = React.useRef('')
 
-  React.useEffect(() => setSignedUp(readFlag(SIGNED_UP)), [])
+  React.useEffect(() => {
+    setSignedUp(readFlag(SIGNED_UP))
+    // What was written before the page woke up.
+    if (field.current?.value) setEmail(field.current.value)
+  }, [])
   React.useEffect(() => {
     // The form is gone, so take keyboard and screen reader to what replaced it.
     if (status === 'sent') sentTitle.current?.focus({ preventScroll: true })
@@ -59,10 +63,12 @@ export function Newsletter() {
     }
   }
 
-  const onSubmit = (event: React.FormEvent) => {
-    event.preventDefault()
+  // An action and not `onSubmit`: React keeps one that was sent before the page woke up, while the
+  // browser would load the page again with the address written in its URL.
+  const submit = (data: FormData) => {
     if (status === 'sending') return
-    const address = email.trim()
+    const address = String(data.get('email') ?? '').trim()
+    setEmail(address)
     const better = suggestEmail(address)
     const wrong = emailProblem(address)
     if (better && (wrong || kept.current !== address)) {
@@ -148,7 +154,7 @@ export function Newsletter() {
           Пишем ти, когато в Извор излезе нова статия.
         </p>
 
-        <form className='zn-newsletter-form' onSubmit={onSubmit} noValidate>
+        <form className='zn-newsletter-form' action={submit} noValidate>
           <label className='sr-only' htmlFor='zn-newsletter-email'>
             Имейл
           </label>

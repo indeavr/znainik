@@ -31,6 +31,9 @@ interface Answer {
 
 const NOTHING: SearchAnswer = { matches: [] }
 
+/** The answers of this visit, so that „back“ from an article finds the same list at once. */
+const answers = new Map<string, SearchAnswer>()
+
 /** What to search for in what was typed: one letter is not a question yet. */
 export function askedFor(typed: string): string {
   const query = typed.replaceAll(/\s+/g, ' ').trim().slice(0, 100)
@@ -45,10 +48,10 @@ export function useArticleSearch(
   articles: Article[],
   query: string
 ): ArticleSearch {
-  const [answer, setAnswer] = React.useState<Answer | null>(null)
+  const [latest, setLatest] = React.useState<Answer | null>(null)
 
   React.useEffect(() => {
-    if (!query) return
+    if (!query || answers.has(query)) return
     const controller = new AbortController()
     const timer = setTimeout(() => {
       fetch(`/api/search?q=${encodeURIComponent(query.toLowerCase())}`, {
@@ -58,11 +61,14 @@ export function useArticleSearch(
           if (!response.ok) throw new Error('search is unavailable')
           return (await response.json()) as SearchAnswer
         })
-        .then((found) => setAnswer({ query, found }))
+        .then((found) => {
+          answers.set(query, found)
+          setLatest({ query, found })
+        })
         // Without the texts there is still what the page itself knows.
         .catch(() => {
           if (!controller.signal.aborted) {
-            setAnswer({ query, found: NOTHING, failed: true })
+            setLatest({ query, found: NOTHING, failed: true })
           }
         })
     }, PAUSE_MS)
@@ -80,6 +86,8 @@ export function useArticleSearch(
         isSearching: false
       }
     }
+    const kept = answers.get(query)
+    const answer = kept ? { query, found: kept } : latest
     const isAnswered = answer?.query === query
     // While a word is being typed the last answer stays: better than a list that blinks.
     const isSameWord =
@@ -95,8 +103,8 @@ export function useArticleSearch(
     return {
       results: [...near.map((article) => ({ article })), ...inTexts],
       isSearching: !isAnswered,
-      isIncomplete: isAnswered && answer.failed,
+      isIncomplete: isAnswered && !kept && latest?.failed,
       ...(isAnswered && !near.length && { corrected, partial })
     }
-  }, [articles, query, answer])
+  }, [articles, query, latest])
 }
