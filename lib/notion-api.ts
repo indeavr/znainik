@@ -44,6 +44,9 @@ function mentionedBlockIds(recordMap: ExtendedRecordMap): string[] {
   })
 }
 
+/** Notion shows nothing to everyone under this id: there is no such page, or it is private. */
+export class NotionPageNotFound extends Error {}
+
 type GetPageOptions = NonNullable<Parameters<NotionAPI['getPage']>[1]> & {
   /** Query only the first N views of each database. Listings need one view, not every duplicate. */
   maxViewsPerCollection?: number
@@ -92,10 +95,15 @@ export class ZnainikNotionAPI extends NotionAPI {
       chunkLimit,
       chunkNumber,
       ofetchOptions
+    }).catch((err: any) => {
+      // Notion answers 400 to an id that it could never have given out.
+      throw err.statusCode === 400 ? new NotionPageNotFound(err.message) : err
     })
     const recordMap = page?.recordMap as ExtendedRecordMap | undefined
     if (!recordMap?.block) {
-      throw new Error(`Notion page not found "${uuidToId(pageId)}"`)
+      throw new NotionPageNotFound(
+        `Notion page not found "${uuidToId(pageId)}"`
+      )
     }
 
     normalizeNotionApiRecordMap(recordMap)
