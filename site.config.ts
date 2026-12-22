@@ -3,9 +3,9 @@ import { siteConfig } from './lib/site-config'
 export default siteConfig({
   // the site's root Notion page (required)
   rootNotionPageId: '191d629f9cd280f395f3c663e216be68',
-  // if you want to restrict pages to a single notion workspace (optional)
-  // (this should be a Notion ID; see the docs for how to extract this)
-  rootNotionSpaceId: null,
+  // the workspace of that page: public pages from any other one are a 404 here,
+  // so a library moved to another workspace needs its new id (`space_id` of the root block)
+  rootNotionSpaceId: 'a4e2eff39fda4c77a752c23e8306a35e',
 
   // basic site info (required)
   name: 'Извор · Азайра',

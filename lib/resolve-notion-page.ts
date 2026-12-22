@@ -6,6 +6,7 @@ import * as acl from './acl'
 import { environment, pageUrlAdditions, pageUrlOverrides, site } from './config'
 import { db } from './db'
 import { getPage } from './notion'
+import { NotionPageNotFound } from './notion-api'
 import { resolveSlugToPageId } from './resolve-slug-to-page-id'
 
 export async function resolveNotionPage(
@@ -47,7 +48,18 @@ export async function resolveNotionPage(
     }
 
     if (pageId) {
-      recordMap = await getPage(pageId)
+      try {
+        recordMap = await getPage(pageId)
+      } catch (err) {
+        // An article that Notion fails to give keeps its last good copy. An address
+        // that is only an id may never have had a page, or has a private one.
+        if (!(err instanceof NotionPageNotFound) || !parsePageId(rawPageId)) {
+          throw err
+        }
+        return {
+          error: { message: `Not found "${rawPageId}"`, statusCode: 404 }
+        }
+      }
     } else {
       pageId = await resolveSlugToPageId(rawPageId)
 
