@@ -2,7 +2,7 @@ import { useRouter } from 'next/router'
 import * as React from 'react'
 
 import { AuthPanel } from '@/components/comments/AuthPanel'
-import { fetchArticleFeed } from '@/lib/article-feed'
+import { fetchFreshArticles } from '@/lib/article-feed'
 import { signOut, useAuthSession } from '@/lib/auth-client'
 import { type Article } from '@/lib/get-articles'
 import { type ArticleLetter } from '@/lib/letters/article-letter'
@@ -69,7 +69,7 @@ function Desk({ email }: { email: string }) {
 
   const load = React.useCallback(() => {
     setProblem('')
-    Promise.all([fetchArticleFeed().then(setArticles), reload()]).catch(
+    Promise.all([fetchFreshArticles().then(setArticles), reload()]).catch(
       (err: unknown) => setProblem(messageOf(err))
     )
   }, [reload])

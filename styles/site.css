@@ -909,6 +909,11 @@
   animation: zn-pop 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* The dark theme's quiet colour is as bright as its text, so the hint in the field looked typed. */
+.dark-mode .zn-cmdk {
+  --fg-color-3: #b7b5bf;
+}
+
 .zn-cmdk-input-row {
   display: flex;
   align-items: center;
