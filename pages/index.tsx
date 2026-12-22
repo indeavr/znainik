@@ -68,6 +68,11 @@ export default function HomePage({ articles, tags }: HomeProps) {
     setDraft(address)
   }, [address])
 
+  // What was typed before the page woke up.
+  React.useEffect(() => {
+    if (input.current?.value) setDraft(input.current.value)
+  }, [])
+
   const featured = React.useMemo(
     () =>
       sortFeaturedArticles(
@@ -201,6 +206,7 @@ export default function HomePage({ articles, tags }: HomeProps) {
               <input
                 ref={input}
                 id='library-search'
+                name='q'
                 type='search'
                 placeholder='Търси по дума или тема…'
                 autoComplete='off'
