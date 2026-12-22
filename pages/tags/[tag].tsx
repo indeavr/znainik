@@ -51,15 +51,6 @@ export const getStaticProps: GetStaticProps<TagPageProps, TagParams> = async (
   context
 ) => {
   const slug = context.params?.tag as string
-  const legacyTopic = getLegacyTopic(slug)
-  if (legacyTopic) {
-    return {
-      redirect: {
-        destination: `/tags/${tagToSlug(legacyTopic)}`,
-        permanent: true
-      }
-    }
-  }
 
   try {
     const articles = await loadArticles()
@@ -67,7 +58,17 @@ export const getStaticProps: GetStaticProps<TagPageProps, TagParams> = async (
 
     const matched = articles.filter((a) => a.tags.some((t) => matches(t)))
     if (matched.length === 0) {
-      return { notFound: true, revalidate: 60 }
+      // An old name leads on to the new one, unless articles carry it again.
+      const renamed = getLegacyTopic(slug)
+      return renamed
+        ? {
+            redirect: {
+              destination: `/tags/${tagToSlug(renamed)}`,
+              permanent: true
+            },
+            revalidate: 60
+          }
+        : { notFound: true, revalidate: 60 }
     }
 
     // Display name: the actual tag label as written in Notion.

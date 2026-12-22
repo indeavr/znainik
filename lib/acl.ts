@@ -40,6 +40,8 @@ export async function pageAcl({
   const rootBlock = getNotionBlockValue(recordMap.block[rootKey])
   if (
     !rootBlock ||
+    // Notion opens a heading or a paragraph by its id too, but it is no page of its own.
+    !['page', 'collection_view_page'].includes(rootBlock.type) ||
     getPageProperty<boolean | null>('Public', rootBlock, recordMap) === false
   ) {
     return { error: { statusCode: 404, message: 'Page is not public' } }

@@ -63,7 +63,7 @@ export function escapeXml(value: string): string {
 }
 
 export function createSitemapXml(
-  entries: Array<{ url: string; modified?: number | null }>
+  entries: Array<{ url: string; modified?: number | null; image?: string }>
 ): string {
   const seen = new Set<string>()
   const urls = entries
@@ -72,9 +72,13 @@ export function createSitemapXml(
       seen.add(url)
       return true
     })
-    .map(({ url, modified }) => {
+    .map(({ url, modified, image }) => {
       const date = isoDate(modified)
-      return `<url><loc>${escapeXml(url)}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`
+      const lastmod = date ? `<lastmod>${date}</lastmod>` : ''
+      const picture = image
+        ? `<image:image><image:loc>${escapeXml(image)}</image:loc></image:image>`
+        : ''
+      return `<url><loc>${escapeXml(url)}</loc>${lastmod}${picture}</url>`
     })
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls.join('')}</urlset>`
 }

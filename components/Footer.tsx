@@ -8,10 +8,13 @@ import { FaYoutube } from '@react-icons/all-files/fa/FaYoutube'
 import { FaZhihu } from '@react-icons/all-files/fa/FaZhihu'
 import { IoMoonSharp } from '@react-icons/all-files/io5/IoMoonSharp'
 import { IoSunnyOutline } from '@react-icons/all-files/io5/IoSunnyOutline'
+import Link from 'next/link'
 import * as React from 'react'
 
 import { BrandLogo } from '@/components/BrandLogo'
+import { useIsAdmin } from '@/lib/auth-client'
 import * as config from '@/lib/config'
+import { articleArchivePath } from '@/lib/seo'
 import { useDarkMode } from '@/lib/use-dark-mode'
 
 import styles from './styles.module.css'
@@ -21,6 +24,7 @@ import styles from './styles.module.css'
 export function FooterImpl() {
   const [hasMounted, setHasMounted] = React.useState(false)
   const { isDarkMode, toggleDarkMode } = useDarkMode()
+  const isAdmin = useIsAdmin()
   const currentYear = new Date().getFullYear()
 
   const onToggleDarkMode = React.useCallback(
@@ -41,6 +45,16 @@ export function FooterImpl() {
         <BrandLogo variant='wordmark' />
       </a>
 
+      <nav className={styles.footerLinks} aria-label='Още от Извор'>
+        <Link href={articleArchivePath()}>Всички статии</Link>
+        <Link href='/tags'>Теми</Link>
+        <Link href='/#pisma'>Новите статии по имейл</Link>
+        <Link href='/zapazeni'>Запазени</Link>
+        <a href='https://azaira.bg'>Азайра</a>
+        <a href='https://azaira.bg/poveritelnost'>Поверителност</a>
+        {isAdmin && <Link href='/pisma'>Писма</Link>}
+      </nav>
+
       <div className={styles.footerRow}>
         <div className={styles.copyright}>
           Copyright {currentYear} {config.author}
@@ -53,7 +67,7 @@ export function FooterImpl() {
               href='#'
               role='button'
               onClick={onToggleDarkMode}
-              title='Toggle dark mode'
+              title='Светла или тъмна тема'
             >
               {isDarkMode ? <IoMoonSharp /> : <IoSunnyOutline />}
             </a>

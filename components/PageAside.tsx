@@ -1,5 +1,12 @@
-import { type Block, type ExtendedRecordMap } from 'notion-types'
+import {
+  type Block,
+  type ExtendedRecordMap,
+  type PageBlock
+} from 'notion-types'
 
+import { articleContents } from '@/lib/article-contents'
+
+import { ArticleContents } from './ArticleContents'
 import { PageSocial } from './PageSocial'
 
 /**
@@ -8,15 +15,16 @@ import { PageSocial } from './PageSocial'
  */
 export function PageAside({
   block,
+  recordMap,
   isBlogPost
 }: {
   block: Block
   recordMap: ExtendedRecordMap
   isBlogPost: boolean
 }) {
-  if (!block || isBlogPost) {
-    return null
-  }
-
-  return <PageSocial />
+  if (!block) return null
+  if (!isBlogPost) return <PageSocial />
+  return (
+    <ArticleContents rows={articleContents(block as PageBlock, recordMap)} />
+  )
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { fetchArticleFeed } from '../lib/article-feed'
+import { fetchArticleFeed, fetchFreshArticles } from '../lib/article-feed'
 
 void test('feed retries failures, shares concurrent reads and expires successful results', async (t) => {
   let calls = 0
@@ -25,4 +25,15 @@ void test('feed retries failures, shares concurrent reads and expires successful
   t.mock.method(Date, 'now', () => later)
   await fetchArticleFeed()
   assert.equal(calls, 3)
+})
+
+void test('the list for letters is read anew every time, not from the shared copy', async (t) => {
+  const asked: string[] = []
+  t.mock.method(globalThis, 'fetch', async (address: string) => {
+    asked.push(address)
+    return Response.json({ articles: [] })
+  })
+  await fetchFreshArticles()
+  await fetchFreshArticles()
+  assert.deepEqual(asked, ['/api/articles?fresh=1', '/api/articles?fresh=1'])
 })

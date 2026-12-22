@@ -5,9 +5,13 @@ import { signIn, signUp } from '@/lib/auth-client'
 type AuthMode = 'sign-in' | 'sign-up'
 
 export function AuthPanel({
+  lead = 'Влез със своя профил в Guardian Circle, за да оставиш коментар.',
+  signInOnly = false,
   onSuccess,
   onCancel
 }: {
+  lead?: string
+  signInOnly?: boolean
   onSuccess?: () => void
   onCancel?: () => void
 }) {
@@ -46,9 +50,7 @@ export function AuthPanel({
   return (
     <div className='zn-comments-auth'>
       <div className='zn-comments-panel-head'>
-        <p className='zn-comments-auth-lead'>
-          Влез със своя профил в Guardian Circle, за да оставиш коментар.
-        </p>
+        <p className='zn-comments-auth-lead'>{lead}</p>
         {onCancel && (
           <button
             type='button'
@@ -60,26 +62,28 @@ export function AuthPanel({
         )}
       </div>
 
-      <div className='zn-comments-auth-tabs' role='tablist'>
-        <button
-          type='button'
-          role='tab'
-          aria-selected={mode === 'sign-in'}
-          className={mode === 'sign-in' ? 'is-active' : undefined}
-          onClick={() => setMode('sign-in')}
-        >
-          Вход
-        </button>
-        <button
-          type='button'
-          role='tab'
-          aria-selected={mode === 'sign-up'}
-          className={mode === 'sign-up' ? 'is-active' : undefined}
-          onClick={() => setMode('sign-up')}
-        >
-          Регистрация
-        </button>
-      </div>
+      {!signInOnly && (
+        <div className='zn-comments-auth-tabs' role='tablist'>
+          <button
+            type='button'
+            role='tab'
+            aria-selected={mode === 'sign-in'}
+            className={mode === 'sign-in' ? 'is-active' : undefined}
+            onClick={() => setMode('sign-in')}
+          >
+            Вход
+          </button>
+          <button
+            type='button'
+            role='tab'
+            aria-selected={mode === 'sign-up'}
+            className={mode === 'sign-up' ? 'is-active' : undefined}
+            onClick={() => setMode('sign-up')}
+          >
+            Регистрация
+          </button>
+        </div>
+      )}
 
       <form className='zn-comments-auth-form' onSubmit={onSubmit}>
         {mode === 'sign-up' && (

@@ -50,6 +50,11 @@ export default siteConfig({
   // Use Notion page “Slug” property for friendly paths like "/fest".
   // If a page has Slug = "fest", it will resolve automatically without overrides.
 
+  // Old addresses that lead on to the page's own. Those made of a page's id need no entry.
+  pageUrlAdditions: {
+    '/-a': '27dd629f9cd2808c9a79e70e33430b1f'
+  },
+
   // whether to use the default notion navigation style or a custom one with links to
   // important pages. To use `navigationLinks`, set `navigationStyle` to `custom`.
   // navigationStyle: 'default'

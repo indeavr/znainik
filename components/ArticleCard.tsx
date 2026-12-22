@@ -4,6 +4,9 @@ import Link from 'next/link'
 import * as React from 'react'
 
 import type { Article } from '@/lib/get-articles'
+import { type SearchMatch } from '@/lib/search/search'
+
+import { articlePath, FoundText } from './FoundText'
 
 function formatDate(date: number | null): string | null {
   if (!date) return null
@@ -21,18 +24,21 @@ function formatDate(date: number | null): string | null {
 export function ArticleCard({
   article,
   variant = 'default',
-  priority = false
+  priority = false,
+  match
 }: {
   article: Article
   variant?: 'default' | 'lead' | 'compact' | 'catalog'
   priority?: boolean
+  /** When it was found by its text: the card shows the place and opens the article there. */
+  match?: SearchMatch
 }) {
   const date = formatDate(article.date)
   const [failedCover, setFailedCover] = React.useState<string | null>(null)
 
   return (
     <Link
-      href={`/${article.slug}`}
+      href={articlePath(article.slug, match)}
       className={cs('zn-card', variant !== 'default' && `zn-card--${variant}`)}
       prefetch={false}
     >
@@ -62,8 +68,14 @@ export function ArticleCard({
 
       <div className='zn-card-body'>
         <h3 className='zn-card-title'>{article.title}</h3>
-        {article.description && (
-          <p className='zn-card-desc'>{article.description}</p>
+        {match?.excerpt ? (
+          <p className='zn-card-desc zn-card-found'>
+            <FoundText match={match} />
+          </p>
+        ) : (
+          article.description && (
+            <p className='zn-card-desc'>{article.description}</p>
+          )
         )}
 
         <div className='zn-card-meta'>

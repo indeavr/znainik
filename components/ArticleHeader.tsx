@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import { type ExtendedRecordMap, type PageBlock } from 'notion-types'
-import { getBlockTitle, getPageTableOfContents, uuidToId } from 'notion-utils'
+import { getBlockTitle } from 'notion-utils'
 import * as React from 'react'
 
+import { articleContents } from '@/lib/article-contents'
 import { estimateReadTimeMinutes } from '@/lib/estimate-read-time'
 import { getArticleTags, tagToSlug } from '@/lib/get-articles'
 import {
@@ -11,6 +12,7 @@ import {
   getPagePublishedTimestamp
 } from '@/lib/get-page-meta'
 
+import { ContentsLinks } from './ArticleContents'
 import { ArticleTools } from './ArticleTools'
 
 /**
@@ -29,7 +31,7 @@ export function ArticleHeader({
   const author = getPageAuthorName(block, recordMap)
   const published = getPagePublishedTimestamp(block, recordMap)
   const readMinutes = estimateReadTimeMinutes(block, recordMap)
-  const toc = getPageTableOfContents(block, recordMap)
+  const rows = articleContents(block, recordMap)
 
   return (
     <div className='zn-article-header'>
@@ -57,24 +59,16 @@ export function ArticleHeader({
         title={getBlockTitle(block, recordMap)}
         minutes={readMinutes}
       />
-      {toc.length >= 3 && (
+      {rows.length > 0 && (
         <details ref={contents} className='zn-article-contents'>
           <summary>Съдържание</summary>
           <nav aria-label='Раздели в статията'>
-            {toc.map((item) => (
-              <a
-                key={item.id}
-                href={`#${uuidToId(item.id)}`}
-                style={{
-                  paddingInlineStart: `${12 + item.indentLevel * 14}px`
-                }}
-                onClick={() => {
-                  if (contents.current) contents.current.open = false
-                }}
-              >
-                {item.text}
-              </a>
-            ))}
+            <ContentsLinks
+              rows={rows}
+              onChoose={() => {
+                if (contents.current) contents.current.open = false
+              }}
+            />
           </nav>
         </details>
       )}

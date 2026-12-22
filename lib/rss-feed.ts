@@ -2,6 +2,7 @@ import RSS from 'rss'
 
 import { type Article } from './get-articles'
 import { canonicalUrl, isoDate } from './seo'
+import { sharePicturePath } from './share-picture'
 
 export function createArticleFeed(
   articles: Article[],
@@ -35,9 +36,7 @@ export function createArticleFeed(
           'media:content': [
             {
               _attr: {
-                url:
-                  article.cover ||
-                  `${site.origin}/api/social-image?id=${article.pageId}`,
+                url: `${site.origin}${sharePicturePath(article)}`,
                 medium: 'image'
               }
             }

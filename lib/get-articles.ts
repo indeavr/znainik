@@ -18,6 +18,8 @@ export interface Article {
   title: string
   description: string
   cover: string | null
+  /** Which part of a tall cover to show, as chosen in Notion: 1 is its top, 0 its bottom. */
+  coverPosition?: number | null
   emoji: string | null
   /** Unix epoch (ms) used for ordering; null when no date property exists. */
   date: number | null
@@ -169,6 +171,7 @@ export function getArticlesFromRecordMap(
       title,
       description: getPageDescription(block, recordMap) ?? '',
       cover,
+      coverPosition: block.format?.page_cover_position ?? null,
       emoji,
       date: getPagePublishedTimestamp(block, recordMap),
       modified: isoDate(block.last_edited_time) ? block.last_edited_time : null,

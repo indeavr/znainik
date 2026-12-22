@@ -6,10 +6,9 @@ export default class MyDocument extends Document {
   override render() {
     const icon = brand.logos.icon
     const appIcon = brand.logos.appIcon
+    const { page } = this.props.__NEXT_DATA__
     const manifest =
-      this.props.__NEXT_DATA__.page === '/zapazeni'
-        ? '/zapazeni.webmanifest'
-        : '/manifest.json'
+      page === '/zapazeni' ? '/zapazeni.webmanifest' : '/manifest.json'
 
     return (
       <Html lang='bg'>
@@ -35,10 +34,13 @@ export default class MyDocument extends Document {
           <link rel='apple-touch-icon' href={appIcon} />
           <link rel='apple-touch-icon' sizes='180x180' href={appIcon} />
 
-          <script
-            async
-            src='https://t.contentsquare.net/uxa/9f0e11a01d357.js'
-          />
+          {/* What an admin writes in a letter is not recorded. */}
+          {page !== '/pisma' && (
+            <script
+              async
+              src='https://t.contentsquare.net/uxa/9f0e11a01d357.js'
+            />
+          )}
         </Head>
 
         <body>

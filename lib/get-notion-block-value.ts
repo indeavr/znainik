@@ -1,4 +1,5 @@
 import type { Block, Collection, CollectionView, User } from 'notion-types'
+import { getTextContent } from 'notion-utils'
 
 function unwrapNotionMapNode<T extends { id: string }>(
   node: { value?: unknown } | T | undefined | null
@@ -24,6 +25,11 @@ export function getNotionBlockValue(
   node: { value?: unknown } | Block | undefined | null
 ): Block | undefined {
   return unwrapNotionMapNode<Block>(node)
+}
+
+/** The words of a block, in one line. */
+export function blockText(block: Block): string {
+  return getTextContent(block.properties?.title).replaceAll(/\s+/g, ' ').trim()
 }
 
 /** Same unboxing for `notion_user` map entries (nested `{ value: User }`). */

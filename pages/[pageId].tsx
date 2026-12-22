@@ -1,11 +1,32 @@
 import { type GetStaticProps } from 'next'
+import { parsePageId } from 'notion-utils'
 
 import { NotionPage } from '@/components/NotionPage'
 import { loadArticles } from '@/lib/article-catalog'
-import { domain, isDev, pageUrlOverrides } from '@/lib/config'
+import { articleSummaries } from '@/lib/article-summaries'
+import { domain, isDev, pageUrlOverrides, site } from '@/lib/config'
+import { type Article } from '@/lib/get-articles'
+import { getCanonicalPageUrl } from '@/lib/map-page-url'
+import { namePictures } from '@/lib/name-pictures'
 import { selectRelatedArticles } from '@/lib/related-articles'
 import { resolveNotionPage } from '@/lib/resolve-notion-page'
+import { keepArticleText } from '@/lib/search/text-store'
+import { settleMentions } from '@/lib/settle-mentions'
 import { type PageProps, type Params } from '@/lib/types'
+
+/** The page's own path, when it was asked for by an old address or only by its id. */
+function ownPath(
+  { recordMap, pageId }: PageProps,
+  articles: Article[],
+  asked: string
+) {
+  const { pathname } = new URL(getCanonicalPageUrl(site, recordMap!)(pageId))
+  const own = decodeURIComponent(pathname.slice(1))
+  // The rows of other databases have names too, but no page opens under them.
+  const opens =
+    !own || parsePageId(own) || articles.some(({ slug }) => slug === own)
+  return opens && own !== asked ? pathname : null
+}
 
 export const getStaticProps: GetStaticProps<PageProps, Params> = async (
   context
@@ -19,10 +40,25 @@ export const getStaticProps: GetStaticProps<PageProps, Params> = async (
       return { notFound: true, revalidate: 60 }
     // Include recommendations in the initial HTML so crawlers and readers see them immediately.
     try {
+      const articles = await loadArticles()
+      const isArticle = articles.some(({ slug }) => slug === rawPageId)
+      const destination = isArticle ? null : ownPath(props, articles, rawPageId)
+      if (destination) {
+        return { redirect: { destination, permanent: true }, revalidate: 60 }
+      }
+      const summary = articleSummaries[rawPageId]
+      if (summary) props.summary = summary
+      if (props.recordMap && props.pageId) {
+        props.recordMap = namePictures(
+          settleMentions(props.recordMap, props.pageId, articles),
+          props.pageId
+        )
+      }
       props.relatedArticles = selectRelatedArticles(
-        await loadArticles(),
+        articles,
         props.pageId || rawPageId
       )
+      await keepArticleText(articles, props.pageId, props.recordMap)
     } catch {
       // Optional recommendations must not prevent publishing a readable article.
     }

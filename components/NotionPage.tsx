@@ -21,6 +21,7 @@ import { blankSpaceOnlyParagraphs } from '@/lib/blank-paragraphs'
 import * as config from '@/lib/config'
 import { readingFont } from '@/lib/fonts/reading'
 import { getArticleTags } from '@/lib/get-articles'
+import { getCanonicalPageId } from '@/lib/get-canonical-page-id'
 import { getNotionBlockValue } from '@/lib/get-notion-block-value'
 import {
   getPageAuthorName,
@@ -31,7 +32,10 @@ import {
 import { mapImageUrl } from '@/lib/map-image-url'
 import { getCanonicalPageUrl, mapPageUrl } from '@/lib/map-page-url'
 import { searchNotion } from '@/lib/search-notion'
+import { sharePicturePath } from '@/lib/share-picture'
 import { useDarkMode } from '@/lib/use-dark-mode'
+import { useHeadingInPlace } from '@/lib/use-heading-in-place'
+import { useWholeIcons } from '@/lib/use-whole-icons'
 
 import { ArticleEnd } from './ArticleEnd'
 import { ArticleHeader } from './ArticleHeader'
@@ -217,10 +221,13 @@ export function NotionPage({
   recordMap,
   error,
   pageId,
-  relatedArticles
+  relatedArticles,
+  summary
 }: types.PageProps) {
   const router = useRouter()
   const lite = useSearchParam('lite')
+  useHeadingInPlace()
+  useWholeIcons(pageId)
 
   const components = React.useMemo<Partial<NotionComponents>>(
     () => ({
@@ -274,9 +281,6 @@ export function NotionPage({
     [isBlogPost, recordMap]
   )
 
-  const showTableOfContents = !!isBlogPost
-  const minTableOfContentsItems = 3
-
   const pageAside = React.useMemo(
     () => (
       <PageAside
@@ -306,8 +310,8 @@ export function NotionPage({
     const articleTitle =
       block && recordMap ? getBlockTitle(block, recordMap) : ''
 
-    // After the last paragraph: react and share, meet the author, then the talk
-    // and further reading.
+    // After the last paragraph: react and share, meet the author, hear about the
+    // next article, then the talk and further reading.
     return (
       <>
         {block && (
@@ -318,9 +322,9 @@ export function NotionPage({
           />
         )}
         <AuthorCard author={author} />
+        <Newsletter />
         {pageId && <CommentSection pageId={pageId} />}
         {pageId && <RelatedPosts pageId={pageId} articles={relatedArticles} />}
-        <Newsletter />
         <Footer />
       </>
     )
@@ -339,17 +343,20 @@ export function NotionPage({
   }
 
   if (error || !site || !recordMap || !block) {
-    return <Page404 site={site} pageId={pageId} error={error} />
+    return <Page404 />
   }
 
   const title = getBlockTitle(block, recordMap) || site.name
 
   // Use the Notion page cover image for previews. Ignore custom
   // "Social Image" property to ensure consistency with the article cover.
-  const coverImage = mapImageUrl(
-    (block as PageBlock).format?.page_cover || config.defaultPageCover,
-    block
-  )
+  const slug = getCanonicalPageId(block.id, recordMap, { uuid: false }) ?? ''
+  const coverImage = isBlogPost
+    ? sharePicturePath({ slug, modified: block.last_edited_time })
+    : mapImageUrl(
+        (block as PageBlock).format?.page_cover || config.defaultPageCover,
+        block
+      )
 
   const socialDescription =
     getPageDescription(block, recordMap) || config.description
@@ -362,7 +369,9 @@ export function NotionPage({
         title={getPageSeoText(block, recordMap, 'title') || title}
         articleTitle={title}
         description={
-          getPageSeoText(block, recordMap, 'description') || socialDescription
+          getPageSeoText(block, recordMap, 'description') ||
+          summary ||
+          socialDescription
         }
         image={coverImage}
         url={canonicalPageUrl}
@@ -403,8 +412,6 @@ export function NotionPage({
         fullPage={!isLiteMode}
         previewImages={!!recordMap.preview_images}
         showCollectionViewDropdown={false}
-        showTableOfContents={showTableOfContents}
-        minTableOfContentsItems={minTableOfContentsItems}
         defaultPageIcon={config.defaultPageIcon}
         defaultPageCover={config.defaultPageCover}
         defaultPageCoverPosition={config.defaultPageCoverPosition}

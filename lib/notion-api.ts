@@ -1,4 +1,4 @@
-import type { ExtendedRecordMap } from 'notion-types'
+import type { Decoration, ExtendedRecordMap } from 'notion-types'
 import { NotionAPI } from 'notion-client'
 import {
   getBlockCollectionId,
@@ -26,6 +26,22 @@ export function resolveNotionApiBaseUrl(): string {
     return 'https://app.notion.com/api/v3'
   }
   return configured
+}
+
+/**
+ * The pages and headings that the sentences of a page name. notion-utils finds only those at the
+ * start of a line, and the renderer leaves a hole in the sentence for each of the others.
+ */
+function mentionedBlockIds(recordMap: ExtendedRecordMap): string[] {
+  return getPageContentBlockIds(recordMap).flatMap((id) => {
+    const block = getNotionBlockValue(recordMap.block[id])
+    const title = (block?.properties?.title ?? []) as Decoration[]
+    return title.flatMap(([, marks]) =>
+      (marks ?? []).flatMap(([kind, named]) =>
+        kind === 'p' && typeof named === 'string' ? [named] : []
+      )
+    )
+  })
 }
 
 type GetPageOptions = NonNullable<Parameters<NotionAPI['getPage']>[1]> & {
@@ -93,9 +109,12 @@ export class ZnainikNotionAPI extends NotionAPI {
     if (fetchMissingBlocks) {
       const attempted = new Set<string>()
       while (true) {
-        const pendingBlockIds = getPageContentBlockIds(recordMap).filter(
-          (id) => !recordMap.block[id] && !attempted.has(id)
-        )
+        const pendingBlockIds = [
+          ...new Set([
+            ...getPageContentBlockIds(recordMap),
+            ...mentionedBlockIds(recordMap)
+          ])
+        ].filter((id) => !recordMap.block[id] && !attempted.has(id))
         if (!pendingBlockIds.length) {
           break
         }

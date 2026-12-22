@@ -1,8 +1,10 @@
 import { IoCheckmarkCircle } from '@react-icons/all-files/io5/IoCheckmarkCircle'
 import { IoCloudDownloadOutline } from '@react-icons/all-files/io5/IoCloudDownloadOutline'
+import { IoMailOutline } from '@react-icons/all-files/io5/IoMailOutline'
 import { IoPrintOutline } from '@react-icons/all-files/io5/IoPrintOutline'
 import * as React from 'react'
 
+import { useIsAdmin } from '@/lib/auth-client'
 import { formatBulgarianDate } from '@/lib/get-page-meta'
 import {
   canSaveOffline,
@@ -37,6 +39,7 @@ export function ArticleTools({
   const [online, setOnline] = React.useState(true)
   // Set right after the reader saves, for the short note that says where it went.
   const [justSaved, setJustSaved] = React.useState(false)
+  const isAdmin = useIsAdmin()
 
   React.useEffect(() => watchPrinting(), [])
 
@@ -131,6 +134,12 @@ export function ArticleTools({
           <IoPrintOutline aria-hidden='true' />
           PDF
         </button>
+        {isAdmin && slug && !isCopy && (
+          <a className='zn-tool' href={`/pisma?statia=${slug}`}>
+            <IoMailOutline aria-hidden='true' />
+            Прати по имейл
+          </a>
+        )}
       </div>
 
       {justSaved && (
