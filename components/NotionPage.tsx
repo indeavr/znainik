@@ -32,6 +32,7 @@ import { mapImageUrl } from '@/lib/map-image-url'
 import { getCanonicalPageUrl, mapPageUrl } from '@/lib/map-page-url'
 import { searchNotion } from '@/lib/search-notion'
 import { useDarkMode } from '@/lib/use-dark-mode'
+import { useHeadingInPlace } from '@/lib/use-heading-in-place'
 
 import { ArticleEnd } from './ArticleEnd'
 import { ArticleHeader } from './ArticleHeader'
@@ -221,6 +222,7 @@ export function NotionPage({
 }: types.PageProps) {
   const router = useRouter()
   const lite = useSearchParam('lite')
+  useHeadingInPlace()
 
   const components = React.useMemo<Partial<NotionComponents>>(
     () => ({
@@ -273,9 +275,6 @@ export function NotionPage({
       isBlogPost && recordMap ? blankSpaceOnlyParagraphs(recordMap) : recordMap,
     [isBlogPost, recordMap]
   )
-
-  const showTableOfContents = !!isBlogPost
-  const minTableOfContentsItems = 3
 
   const pageAside = React.useMemo(
     () => (
@@ -403,8 +402,6 @@ export function NotionPage({
         fullPage={!isLiteMode}
         previewImages={!!recordMap.preview_images}
         showCollectionViewDropdown={false}
-        showTableOfContents={showTableOfContents}
-        minTableOfContentsItems={minTableOfContentsItems}
         defaultPageIcon={config.defaultPageIcon}
         defaultPageCover={config.defaultPageCover}
         defaultPageCoverPosition={config.defaultPageCoverPosition}
