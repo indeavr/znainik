@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { afterEach, mock, test } from 'node:test'
 
 import { POST as subscribe } from '../app/api/subscribe/route'
+import { articleSummaries } from '../lib/article-summaries'
 import { gcApiUrl } from '../lib/auth'
 import {
   cleanEmail,
@@ -193,6 +194,23 @@ void test('a letter introduces the article, with links to the public site only',
   assert.equal(older.subject, 'Събуди Огъня')
   assert.doesNotMatch(older.before[0]!, /нова/)
   assert.equal(articleLetter({ ...article, cover: null }, now).image, null)
+})
+
+const about = (description: string, slug = 'new-one') =>
+  articleLetter({ ...article, slug, description }, now).after
+
+void test('a letter never stops in the middle of a sentence', () => {
+  const whole =
+    'Първото изречение е достатъчно дълго, за да застане само в едно писмо.'
+  assert.deepEqual(about(`${whole} Второто прекъсва по средата на…`), [whole])
+  assert.deepEqual(about(whole), [whole])
+  // Too little is left before the cut, so the reader gets all of it.
+  assert.deepEqual(about('Кратко. А после дълга мисъл без край…'), [
+    'Кратко. А после дълга мисъл без край…'
+  ])
+  assert.deepEqual(about('Здравейте приятели!', 'kenosis'), [
+    articleSummaries.kenosis
+  ])
 })
 
 void test('decorative emoji stay out of subjects', () => {

@@ -63,6 +63,14 @@ void test('sitemap escapes XML, deduplicates URLs and never invents modification
   assert.equal((xml.match(/<lastmod>/g) || []).length, 1)
   assert.ok(xml.includes('/a&amp;b</loc>'))
   assert.ok(xml.includes('<lastmod>2026-10-01T00:00:00.000Z</lastmod>'))
+  assert.ok(!xml.includes('<image:'))
+  assert.ok(
+    createSitemapXml([
+      { url: `${origin}/a`, image: `${origin}/snimka/a.jpg?v=1&w=2` }
+    ]).includes(
+      `<image:image><image:loc>${origin}/snimka/a.jpg?v=1&amp;w=2</image:loc></image:image>`
+    )
+  )
   for (const invalid of [
     null,
     undefined,
@@ -80,7 +88,12 @@ void test('sitemap escapes XML, deduplicates URLs and never invents modification
 void test('RSS keeps stable GUIDs, Bulgarian language and undated articles without fake pubDate', () => {
   const xml = createArticleFeed(
     [
-      article({ title: 'Есенция & знание', tags: ['Дух'], author: 'Автор' }),
+      article({
+        title: 'Есенция & знание',
+        tags: ['Дух'],
+        author: 'Автор',
+        modified: 36
+      }),
       article({ pageId: 'another', slug: 'new', date: Date.UTC(2026, 9, 1) })
     ],
     {
@@ -97,7 +110,7 @@ void test('RSS keeps stable GUIDs, Bulgarian language and undated articles witho
   assert.ok(xml.includes('xmlns:media="http://search.yahoo.com/mrss/"'))
   assert.ok(
     xml.includes(
-      '<media:content url="https://izvor.azaira.bg/api/social-image?id=1234-5678" medium="image">'
+      `<media:content url="${origin}/snimka/${encodeURIComponent('есенция')}.jpg?v=10" medium="image">`
     )
   )
   assert.ok(xml.includes('<category><![CDATA[Дух]]></category>'))

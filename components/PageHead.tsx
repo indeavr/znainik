@@ -60,6 +60,7 @@ export function PageHead({
   )
   const documentTitle = isBlogPost ? `${title} · ${brand.siteName}` : title
   const generatedImage = !image
+  const isShaped = generatedImage || image?.startsWith('/snimka/')
   const socialImageUrl = image
     ? new URL(image, origin).toString()
     : `${origin}/api/social-image?id=${pageId || config.rootNotionPageId}`
@@ -155,8 +156,8 @@ export function PageHead({
           {socialImageUrl.startsWith('https://') && (
             <meta property='og:image:secure_url' content={socialImageUrl} />
           )}
-          {generatedImage && <meta property='og:image:width' content='1200' />}
-          {generatedImage && <meta property='og:image:height' content='630' />}
+          {isShaped && <meta property='og:image:width' content='1200' />}
+          {isShaped && <meta property='og:image:height' content='630' />}
           {generatedImage && (
             <meta property='og:image:type' content='image/png' />
           )}

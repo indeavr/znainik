@@ -24,5 +24,11 @@
     "pages/prikazki/[slug].tsx": {
       "maxDuration": 60
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/indexnow",
+      "schedule": "15 4 * * *"
+    }
+  ]
 }

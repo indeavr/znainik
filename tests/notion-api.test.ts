@@ -65,6 +65,36 @@ void test('missing child traversal still fetches newly discovered descendants', 
   assert.ok(result.block[second])
 })
 
+void test('a page named in the middle of a sentence is loaded, once', async () => {
+  const sentence = [
+    ['Чети и '],
+    ['‣', [['p', second, 'space']]],
+    [', после пак '],
+    ['‣', [['b'], ['p', second, 'space']]]
+  ]
+  const client = clientFor(
+    map({
+      [root]: { value: { id: root, type: 'page', content: [first] } },
+      [first]: {
+        value: { id: first, type: 'text', properties: { title: sentence } }
+      }
+    })
+  )
+  const calls: string[][] = []
+  client.getBlocks = async (ids) => {
+    calls.push(ids)
+    return {
+      recordMap: map({ [second]: { value: { id: second, type: 'page' } } })
+    } as unknown as PageChunk
+  }
+  const result = await client.getPage(root, {
+    signFileUrls: false,
+    fetchCollections: false
+  })
+  assert.deepEqual(calls, [[second]])
+  assert.ok(result.block[second])
+})
+
 const collectionBlock = (id: string) => ({
   value: {
     id,

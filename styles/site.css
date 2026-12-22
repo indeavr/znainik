@@ -1127,6 +1127,22 @@
   color: var(--brand-strong);
 }
 
+@media (hover: hover) {
+  .zn-share-btn--phone {
+    display: none;
+  }
+}
+
+/* On a phone the buttons take one whole row, under the word. */
+@media (max-width: 480px) {
+  .zn-share {
+    gap: 8px 5px;
+  }
+  .zn-share-label {
+    flex-basis: 100%;
+  }
+}
+
 .zn-related {
   margin: 40px 0 8px;
 }

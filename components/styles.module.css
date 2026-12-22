@@ -71,6 +71,25 @@
   opacity: 1;
 }
 
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 22px;
+  font-size: 14px;
+}
+
+.footerLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--fg-color-3);
+}
+
+.footerLinks a:hover {
+  color: var(--brand-strong);
+}
+
 .footerRow {
   width: 100%;
   display: flex;

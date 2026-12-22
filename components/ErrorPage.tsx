@@ -1,22 +1,26 @@
+import { site } from '@/lib/config'
+
+import { Footer } from './Footer'
 import { PageHead } from './PageHead'
-import styles from './styles.module.css'
+import { SiteHeader } from './SiteHeader'
 
-export function ErrorPage({ statusCode }: { statusCode: number }) {
-  const title = 'Error'
-
+export function ErrorPage() {
   return (
-    <>
-      <PageHead title={title} />
-
-      <div className={styles.container}>
-        <main className={styles.main}>
-          <h1>Error Loading Page</h1>
-
-          {statusCode && <p>Error code: {statusCode}</p>}
-
-          <img src='/error.png' alt='Error' className={styles.errorImage} />
-        </main>
-      </div>
-    </>
+    <div className='zn-page zn-library'>
+      <PageHead site={site} title='Страницата не се отвори · Извор' noIndex />
+      <SiteHeader />
+      <main className='zn-page-main'>
+        <section className='zn-container zn-missing'>
+          <h1 className='zn-archive-title'>Страницата не се отвори</h1>
+          <p>Нещо попречи от наша страна. Опитай пак след малко.</p>
+          <nav className='zn-missing-links' aria-label='Къде да продължиш'>
+            {/* The page itself, asked for again. */}
+            <a href=''>Опитай пак</a>
+            <a href='/'>Начало</a>
+          </nav>
+        </section>
+      </main>
+      <Footer />
+    </div>
   )
 }

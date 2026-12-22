@@ -10,6 +10,7 @@ import {
   canonicalUrl,
   createSitemapXml
 } from '@/lib/seo'
+import { sharePicturePath } from '@/lib/share-picture'
 
 export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -44,7 +45,8 @@ export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
       ...paths.map((path) => ({ url: canonicalUrl(path, origin) })),
       ...articles.map((article) => ({
         url: canonicalUrl(`/${encodeURIComponent(article.slug)}`, origin),
-        modified: article.modified
+        modified: article.modified,
+        image: `${origin}${sharePicturePath(article)}`
       }))
     ])
     res.setHeader(

@@ -4,6 +4,7 @@ import { FaLinkedinIn } from '@react-icons/all-files/fa/FaLinkedinIn'
 import { FaShareAlt } from '@react-icons/all-files/fa/FaShareAlt'
 import { FaTelegramPlane } from '@react-icons/all-files/fa/FaTelegramPlane'
 import { FaTwitter } from '@react-icons/all-files/fa/FaTwitter'
+import { FaViber } from '@react-icons/all-files/fa/FaViber'
 import * as React from 'react'
 
 /**
@@ -36,6 +37,14 @@ export function ShareButtons({ title, url }: { title: string; url: string }) {
     <div className='zn-share'>
       <span className='zn-share-label'>Сподели</span>
 
+      {/* It opens the app, which most phones here have and most computers do not. */}
+      <a
+        className='zn-share-btn zn-share-btn--phone'
+        href={`viber://forward?text=${enc(`${title} ${url}`)}`}
+        aria-label='Сподели във Viber'
+      >
+        <FaViber />
+      </a>
       <a
         className='zn-share-btn'
         href={`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`}

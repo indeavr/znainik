@@ -1,5 +1,7 @@
+import { articleSummaries } from '../article-summaries'
 import { type Article } from '../get-articles'
 import { seoDescription } from '../seo'
+import { sharePicturePath } from '../share-picture'
 
 /** Letters go to people's inboxes, so their links are always to the public site. */
 const SITE = 'https://izvor.azaira.bg'
@@ -76,7 +78,8 @@ export function articleLetter(
   now = Date.now()
 ): LetterDraft {
   const title = plainTitle(article.title)
-  const summary = wholeSentences(article.description)
+  const summary =
+    articleSummaries[article.slug] ?? wholeSentences(article.description)
   const isNew = !!article.date && now - article.date < NEW_FOR_MS
   const link = `${SITE}/${article.slug}?utm_source=email&utm_medium=email&utm_campaign=izvor-${article.slug}`
 
@@ -86,7 +89,7 @@ export function articleLetter(
     preheader: seoDescription(summary, 140),
     image: article.cover
       ? {
-          file: `${SITE}/snimka/${article.slug}.jpg${article.modified ? `?v=${article.modified.toString(36)}` : ''}`,
+          file: `${SITE}${sharePicturePath(article)}`,
           alt: title,
           href: link
         }
