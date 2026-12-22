@@ -23,6 +23,9 @@
     #06b6d4 100%
   );
   --brand-glow: rgba(79, 70, 229, 0.2);
+  /* Text on the gradient: the dark theme's is light, so white fades on it. */
+  --on-brand: #fff;
+  --danger: #c2410c;
 
   /* page + surfaces */
   --page-bg: #faf7f1;
@@ -75,6 +78,8 @@
     #22d3ee 100%
   );
   --brand-glow: rgba(129, 140, 248, 0.26);
+  --on-brand: #10131c;
+  --danger: #fb923c;
 
   --page-bg: #14151b;
   --page-bg-accent: radial-gradient(

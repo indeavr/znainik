@@ -3,8 +3,33 @@
 import * as React from 'react'
 
 import { type GcSession } from './auth-types'
+import { readFlag, writeFlag } from './local-flag'
 
 const sessionChanged = 'znainik:session-changed'
+const adminChanged = 'znainik:admin-changed'
+const ADMIN = 'zn:admin'
+
+function rememberAdmin(session: GcSession | null) {
+  const isAdmin = !!session?.user.isAdmin
+  if (isAdmin === readFlag(ADMIN)) return
+  writeFlag(ADMIN, isAdmin)
+  window.dispatchEvent(new Event(adminChanged))
+}
+
+/**
+ * Whether an admin last used this browser, so their buttons can show without a request from every
+ * reader. It opens nothing by itself.
+ */
+export function useIsAdmin(): boolean {
+  const [isAdmin, setIsAdmin] = React.useState(false)
+  React.useEffect(() => {
+    const update = () => setIsAdmin(readFlag(ADMIN))
+    update()
+    window.addEventListener(adminChanged, update)
+    return () => window.removeEventListener(adminChanged, update)
+  }, [])
+  return isAdmin
+}
 
 async function authRequest(action: string, body?: unknown) {
   const response = await fetch(`/api/auth/${action}`, {
@@ -24,7 +49,9 @@ async function authRequest(action: string, body?: unknown) {
   }
   if (!response.ok)
     throw new Error(result.error || 'Входът временно е недостъпен.')
-  return result.session ?? null
+  const session = result.session ?? null
+  rememberAdmin(session)
+  return session
 }
 
 export async function signIn(email: string, password: string) {

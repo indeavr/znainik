@@ -758,7 +758,7 @@
 .zn-chip[data-active='true'] {
   background: var(--brand-gradient);
   border-color: transparent;
-  color: #fff;
+  color: var(--on-brand);
   box-shadow: 0 8px 22px var(--brand-glow);
 }
 
@@ -1102,6 +1102,7 @@
   font-weight: 700;
   font-size: clamp(1.4rem, 3vw, 1.8rem);
   margin: 0 0 8px;
+  text-wrap: balance;
 }
 
 .zn-newsletter-sub {
@@ -1126,6 +1127,7 @@
   border: 1px solid var(--border-strong);
   background: var(--page-bg);
   color: var(--fg-color);
+  font-family: inherit;
   font-size: 1rem;
   outline: none;
   transition: border-color 180ms ease, box-shadow 180ms ease;
@@ -1147,7 +1149,7 @@
   cursor: pointer;
   font-weight: 600;
   font-size: 1rem;
-  color: #fff;
+  color: var(--on-brand);
   background: var(--brand-gradient);
   box-shadow: var(--shadow-soft);
   transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
@@ -1166,10 +1168,72 @@
 }
 
 .zn-newsletter-note {
-  margin-top: 12px;
-  font-size: 0.85rem;
+  max-width: 440px;
+  margin: 12px auto 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.zn-newsletter-note:empty {
+  display: none;
+}
+
+.zn-newsletter-problem {
+  color: var(--danger);
+}
+
+.zn-newsletter-consent {
+  max-width: 440px;
+  margin: 14px auto 0;
   color: var(--fg-color-3);
-  min-height: 1.2em;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.zn-newsletter-consent a,
+.zn-newsletter-link {
+  color: var(--brand-strong);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.zn-newsletter-link {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.zn-newsletter-after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 20px;
+}
+
+.zn-newsletter-after .zn-newsletter-link {
+  min-height: 44px;
+}
+
+.zn-newsletter-title:focus {
+  outline: none;
+}
+
+.zn-newsletter-quiet {
+  padding-block: 18px;
+  color: var(--fg-color-3);
+  line-height: 1.6;
+}
+
+/* For robots only: outside the page, not display: none, which they skip. */
+.zn-newsletter-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
 }
 
 @media (max-width: 520px) {

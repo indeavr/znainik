@@ -306,8 +306,8 @@ export function NotionPage({
     const articleTitle =
       block && recordMap ? getBlockTitle(block, recordMap) : ''
 
-    // After the last paragraph: react and share, meet the author, then the talk
-    // and further reading.
+    // After the last paragraph: react and share, meet the author, hear about the
+    // next article, then the talk and further reading.
     return (
       <>
         {block && (
@@ -318,9 +318,9 @@ export function NotionPage({
           />
         )}
         <AuthorCard author={author} />
+        <Newsletter />
         {pageId && <CommentSection pageId={pageId} />}
         {pageId && <RelatedPosts pageId={pageId} articles={relatedArticles} />}
-        <Newsletter />
         <Footer />
       </>
     )
