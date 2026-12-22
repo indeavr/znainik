@@ -15,6 +15,8 @@ export interface PageError {
 
 export interface PageProps {
   relatedArticles?: Article[]
+  /** What the article is about, for search engines, when its own opening does not say it. */
+  summary?: string
   site?: Site
   recordMap?: ExtendedRecordMap
   pageId?: string
