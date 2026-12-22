@@ -17,15 +17,23 @@ export function permanentFileUrl(url: string): string {
   return match ? `attachment:${match[1]}:${match[2]}` : url
 }
 
+/** Notion's legacy image host rejects server-side requests (403). */
+const IMAGE_HOST = 'https://app.notion.com/'
+
+/** notion-utils gives every .gif back as it is, and no browser can open an attachment: address. */
+const ATTACHED_GIF = /^attachment:.+\.gif$/i
+
 export const mapImageUrl = (url: string | undefined, block: Block) => {
   if (url === defaultPageCover || url === defaultPageIcon) {
     return url
   }
 
-  const mapped = defaultMapImageUrl(url && permanentFileUrl(url), block)
-  // Notion's legacy image host rejects server-side requests (403).
-  return mapped?.replace(
+  const address = url && permanentFileUrl(url)
+  if (address && ATTACHED_GIF.test(address)) {
+    return `${IMAGE_HOST}image/${encodeURIComponent(address)}?table=block&id=${block.id}&cache=v2`
+  }
+  return defaultMapImageUrl(address, block)?.replace(
     /^https:\/\/(?:www\.)?notion\.so\//,
-    'https://app.notion.com/'
+    IMAGE_HOST
   )
 }
