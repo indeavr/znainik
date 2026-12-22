@@ -947,6 +947,8 @@
   border: none;
   background: transparent;
   color: var(--fg-color);
+  font-family: inherit;
+  font-size: 0.95rem;
   cursor: pointer;
 }
 
@@ -971,6 +973,7 @@
 }
 
 .zn-cmdk-item-title {
+  display: block;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -978,8 +981,55 @@
 }
 
 .zn-cmdk-item-sub {
+  display: block;
   font-size: 0.82rem;
   color: var(--fg-color-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zn-cmdk-item-found {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--fg-color-3);
+}
+
+.zn-cmdk-note {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--fg-color-3);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.zn-cmdk-note:empty {
+  display: none;
+}
+
+/* The words a search was for, in the text where they were found. */
+.zn-cmdk-item-found mark,
+.zn-card-found mark {
+  padding: 0 0.1em;
+  border-radius: 4px;
+  background: var(--brand-glow);
+  color: var(--fg-color);
+  font-weight: 600;
+}
+
+.zn-found-section::before {
+  content: '↳ ';
+}
+
+.zn-found-section {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--brand-strong);
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -998,6 +1048,13 @@
   border-top: 1px solid var(--border-soft);
   font-size: 0.78rem;
   color: var(--fg-color-3);
+}
+
+/* Without a keyboard there is nothing to explain about its keys. */
+@media (hover: none) {
+  .zn-cmdk-footer {
+    display: none;
+  }
 }
 
 @keyframes zn-fade {

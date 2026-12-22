@@ -276,6 +276,10 @@
 #articles {
   scroll-margin-top: calc(var(--header-height) + 24px);
 }
+/* A search takes the keyboard here; the heading itself is not something to press. */
+#articles:focus {
+  outline: none;
+}
 .zn-library-result-count {
   margin: 8px 0 0;
   color: var(--library-muted);
@@ -479,6 +483,10 @@
     gap: 2px 8px;
     margin-top: 12px;
   }
+  /* Under the keyboard there is little room, and it belongs to the results. */
+  .zn-library-topics[data-searching='true'] {
+    display: none;
+  }
   .zn-library-topics > div {
     gap: 0 2px;
   }
@@ -587,6 +595,10 @@
   .zn-library-door .zn-library-eyebrow {
     font-size: 10px;
   }
+}
+/* The found word must be in sight, so its lines are not cut as early as a summary's. */
+.zn-library .zn-card--catalog .zn-card-found {
+  -webkit-line-clamp: 5;
 }
 @media (prefers-reduced-motion: reduce) {
   .zn-library .zn-card,

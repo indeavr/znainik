@@ -5,6 +5,7 @@ import { loadArticles } from '@/lib/article-catalog'
 import { domain, isDev, pageUrlOverrides } from '@/lib/config'
 import { selectRelatedArticles } from '@/lib/related-articles'
 import { resolveNotionPage } from '@/lib/resolve-notion-page'
+import { keepArticleText } from '@/lib/search/text-store'
 import { type PageProps, type Params } from '@/lib/types'
 
 export const getStaticProps: GetStaticProps<PageProps, Params> = async (
@@ -19,10 +20,12 @@ export const getStaticProps: GetStaticProps<PageProps, Params> = async (
       return { notFound: true, revalidate: 60 }
     // Include recommendations in the initial HTML so crawlers and readers see them immediately.
     try {
+      const articles = await loadArticles()
       props.relatedArticles = selectRelatedArticles(
-        await loadArticles(),
+        articles,
         props.pageId || rawPageId
       )
+      await keepArticleText(articles, props.pageId, props.recordMap)
     } catch {
       // Optional recommendations must not prevent publishing a readable article.
     }

@@ -5,6 +5,7 @@ import { useRouter } from 'next/router'
 import * as React from 'react'
 
 import { ArticleCard } from '@/components/ArticleCard'
+import { ContentSkeleton } from '@/components/ContentSkeleton'
 import { Footer } from '@/components/Footer'
 import { Newsletter } from '@/components/Newsletter'
 import { PageHead } from '@/components/PageHead'
@@ -12,7 +13,6 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { SpringDrop } from '@/components/spring/SpringDrop'
 import { SpringCredit, SpringField } from '@/components/spring/SpringField'
 import { loadArticles } from '@/lib/article-catalog'
-import { searchArticles } from '@/lib/article-search'
 import * as config from '@/lib/config'
 import { site } from '@/lib/config'
 import {
@@ -20,6 +20,8 @@ import {
   getTagCounts,
   sortFeaturedArticles
 } from '@/lib/get-articles'
+import { forgetOtherTexts } from '@/lib/search/text-store'
+import { askedFor, useArticleSearch } from '@/lib/search/use-article-search'
 import { articleArchivePath, serializeJsonLd } from '@/lib/seo'
 
 interface HomeProps {
@@ -28,18 +30,20 @@ interface HomeProps {
 }
 
 const PAGE_SIZE = 12
+/** The address follows what is typed, but not letter by letter. */
+const ADDRESS_PAUSE_MS = 600
 
 export const getStaticProps: GetStaticProps<HomeProps> = async () => {
   const articles = await loadArticles()
+  await forgetOtherTexts(articles)
   return { props: { articles, tags: getTagCounts(articles) }, revalidate: 60 }
 }
 
 export default function HomePage({ articles, tags }: HomeProps) {
   const router = useRouter()
-  const query =
-    typeof router.query.q === 'string'
-      ? router.query.q.trim().slice(0, 200)
-      : ''
+  const address = askedFor(
+    typeof router.query.q === 'string' ? router.query.q : ''
+  )
   const topic = tags.find(({ tag }) => tag === router.query.topic)?.tag ?? ''
   const requestedCount = Number(router.query.take)
   const limit = Number.isSafeInteger(requestedCount)
@@ -48,14 +52,21 @@ export default function HomePage({ articles, tags }: HomeProps) {
         Math.max(PAGE_SIZE, articles.length)
       )
     : PAGE_SIZE
-  const [draft, setDraft] = React.useState(query)
+  const [draft, setDraft] = React.useState(address)
+  const query = askedFor(draft)
   const [allTopics, setAllTopics] = React.useState(false)
   const input = React.useRef<HTMLInputElement>(null)
   const resultsHeading = React.useRef<HTMLHeadingElement>(null)
   const resultsGrid = React.useRef<HTMLDivElement>(null)
   const filtering = Boolean(query || topic)
 
-  React.useEffect(() => setDraft(query), [query])
+  // The address changed by itself (a link, „back“), so the field follows it.
+  const written = React.useRef(address)
+  React.useEffect(() => {
+    if (address === written.current) return
+    written.current = address
+    setDraft(address)
+  }, [address])
 
   const featured = React.useMemo(
     () =>
@@ -64,38 +75,53 @@ export default function HomePage({ articles, tags }: HomeProps) {
       ).slice(0, 3),
     [articles]
   )
-  const matches = React.useMemo(() => {
+  const candidates = React.useMemo(() => {
     const featuredIds = new Set(featured.map((article) => article.pageId))
-    const candidates = articles.filter((article) =>
+    return articles.filter((article) =>
       filtering
         ? !topic || article.tags.includes(topic)
         : !featuredIds.has(article.pageId)
     )
-    return searchArticles(candidates, query)
-  }, [articles, featured, filtering, topic, query])
-  const visible = matches.slice(0, limit)
+  }, [articles, featured, filtering, topic])
+  const { results, isSearching, isIncomplete, corrected, partial } =
+    useArticleSearch(candidates, query)
+  const visible = results.slice(0, limit)
 
   async function updateFilters(
     nextQuery: string,
     nextTopic: string,
-    take = PAGE_SIZE
+    { take = PAGE_SIZE, replace = false } = {}
   ) {
     const params = { ...router.query }
     delete params.q
     delete params.topic
     delete params.take
-    if (nextQuery.trim()) params.q = nextQuery.trim()
+    written.current = askedFor(nextQuery)
+    if (written.current) params.q = written.current
     if (nextTopic) params.topic = nextTopic
     if (take > PAGE_SIZE) params.take = String(take)
-    await router.push({ pathname: '/', query: params }, undefined, {
-      shallow: true,
-      scroll: false
-    })
+    await router[replace ? 'replace' : 'push'](
+      { pathname: '/', query: params },
+      undefined,
+      { shallow: true, scroll: false }
+    )
   }
+
+  React.useEffect(() => {
+    if (query === written.current) return
+    const timer = setTimeout(() => {
+      // „Back“ returns to the library as it was before the search, not to each letter of it.
+      void updateFilters(query, topic, { replace: written.current !== '' })
+    }, ADDRESS_PAUSE_MS)
+    return () => clearTimeout(timer)
+  })
 
   async function showResults(nextQuery: string, nextTopic: string) {
     input.current?.blur()
-    await updateFilters(nextQuery, nextTopic)
+    await updateFilters(nextQuery, nextTopic, {
+      // The address may already say it, from the typing.
+      replace: askedFor(nextQuery) === address && nextTopic === topic
+    })
     requestAnimationFrame(() => {
       resultsHeading.current?.focus({ preventScroll: true })
       resultsHeading.current?.scrollIntoView({
@@ -108,7 +134,7 @@ export default function HomePage({ articles, tags }: HomeProps) {
   }
 
   async function showMore() {
-    await updateFilters(query, topic, limit + PAGE_SIZE)
+    await updateFilters(query, topic, { take: limit + PAGE_SIZE })
     requestAnimationFrame(() => {
       resultsGrid.current
         ?.querySelectorAll<HTMLAnchorElement>('.zn-card')
@@ -190,6 +216,7 @@ export default function HomePage({ articles, tags }: HomeProps) {
             {tags.length > 0 && (
               <nav
                 className='zn-library-topics'
+                data-searching={Boolean(query)}
                 aria-label='Бърз избор на тема'
               >
                 <div id='library-topics'>
@@ -261,8 +288,21 @@ export default function HomePage({ articles, tags }: HomeProps) {
                 {query ? 'Резултати от търсенето' : topic || 'Статии'}
               </h2>
               <p className='zn-library-result-count' role='status'>
-                {matches.length} {matches.length === 1 ? 'статия' : 'статии'}
-                {query && <> за „{query}“</>}
+                {partial ? (
+                  'Няма статия с всички тези думи. Най-близките:'
+                ) : (
+                  <>
+                    {results.length}{' '}
+                    {results.length === 1 ? 'статия' : 'статии'}
+                    {query && <> за „{corrected ?? query}“</>}
+                    {corrected && <>, най-близкото до „{query}“</>}
+                  </>
+                )}
+                {isSearching && (
+                  <span aria-hidden='true'> · търся и в текста…</span>
+                )}
+                {isIncomplete &&
+                  ' · само в заглавията и темите, текстът в момента не е достъпен'}
               </p>
             </div>
             <div className='zn-library-filters'>
@@ -298,20 +338,25 @@ export default function HomePage({ articles, tags }: HomeProps) {
           </div>
           {visible.length > 0 ? (
             <div className='zn-grid zn-library-grid' ref={resultsGrid}>
-              {visible.map((article) => (
+              {visible.map(({ article, match }) => (
                 <ArticleCard
                   key={article.pageId}
                   article={article}
                   variant='catalog'
+                  match={match}
                 />
               ))}
             </div>
+          ) : isSearching ? (
+            <ContentSkeleton cards />
           ) : (
             <div className='zn-library-empty'>
               <p>
-                {filtering
-                  ? 'Няма статии с този избор.'
-                  : 'Скоро тук ще има още статии.'}
+                {query
+                  ? `Няма статии за „${query}“${topic ? ` в „${topic}“` : ''}.`
+                  : filtering
+                    ? 'Няма статии с този избор.'
+                    : 'Скоро тук ще има още статии.'}
               </p>
               {filtering && (
                 <>
@@ -332,9 +377,9 @@ export default function HomePage({ articles, tags }: HomeProps) {
           {visible.length > 0 && (
             <div className='zn-library-pagination'>
               <span>
-                Показани {visible.length} от {matches.length}
+                Показани {visible.length} от {results.length}
               </span>
-              {visible.length < matches.length && (
+              {visible.length < results.length && (
                 <button type='button' onClick={() => void showMore()}>
                   Покажи още <span aria-hidden='true'>↓</span>
                 </button>
