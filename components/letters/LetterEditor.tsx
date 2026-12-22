@@ -105,6 +105,8 @@ function LetterForm({
     html: string
   } | null>(null)
   const [saved, setSaved] = React.useState(true)
+  // What „Започни отначало“ replaced, until something new is written.
+  const [replaced, setReplaced] = React.useState<LetterDraft | null>(null)
   const [problem, setProblem] = React.useState('')
 
   const open = React.useCallback(
@@ -120,8 +122,10 @@ function LetterForm({
         setId(opened.id)
         setSaved(true)
         setProblem('')
+        return true
       } catch (err) {
         setProblem(messageOf(err))
+        return false
       }
     },
     [slug]
@@ -177,6 +181,17 @@ function LetterForm({
   const change = (next: Partial<LetterDraft>) => {
     setDraft((now) => now && { ...now, ...next })
     setSaved(false)
+    setReplaced(null)
+  }
+
+  const startOver = async () => {
+    const written = draft
+    if (await open(true)) setReplaced(written)
+  }
+
+  const bringBack = (written: LetterDraft) => {
+    setText(letterText(written))
+    change(written)
   }
 
   if (!draft || !id) {
@@ -211,8 +226,7 @@ function LetterForm({
             value={text}
             onChange={(event) => {
               setText(event.target.value)
-              setDraft((now) => now && withLetterText(now, event.target.value))
-              setSaved(false)
+              change(withLetterText(draft, event.target.value))
             }}
           />
           <span className={styles.hint}>
@@ -254,9 +268,9 @@ function LetterForm({
           <button
             type='button'
             className={styles.link}
-            onClick={() => void open(true)}
+            onClick={() => (replaced ? bringBack(replaced) : void startOver())}
           >
-            Започни отначало
+            {replaced ? 'Върни моя текст' : 'Започни отначало'}
           </button>
         </p>
         {problem && (

@@ -28,7 +28,10 @@ export function ArticlePicker({
       <h2 className={styles.step}>За коя статия?</h2>
       <ul className={styles.picker}>
         {shown.map((article) => {
-          const letter = letters.find((item) => item.slug === article.slug)
+          const about = letters.filter((item) => item.slug === article.slug)
+          // What already left matters more than a draft started after it.
+          const letter =
+            about.find((item) => item.status !== 'DRAFT') ?? about[0]
           return (
             <li key={article.pageId}>
               <Link
