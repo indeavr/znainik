@@ -1,0 +1,551 @@
+/* „Оракул“: the deck, all cards and the page of each one. The colours are the site's own. */
+
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3.5% / 2.1%;
+}
+
+/* The deck ----------------------------------------------------------------- */
+
+.hero {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding-block: 28px 32px;
+  text-align: center;
+}
+
+.intro h1 {
+  margin: 0;
+  font-family: var(--font-serif-stack);
+  font-size: clamp(2.5rem, 5.5vw, 4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.intro > p:last-child {
+  max-width: 34ch;
+  margin: 12px 0 0;
+  color: var(--library-muted);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.deck {
+  position: relative;
+  width: 168px;
+  aspect-ratio: 760 / 1266;
+  cursor: pointer;
+  perspective: 1200px;
+}
+
+/* The cards under the top one. */
+.deck::before,
+.deck::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid #c9a24e;
+  border-radius: 3.5% / 2.1%;
+  background: #12303a;
+  box-shadow: var(--shadow-soft);
+  transform: rotate(4deg);
+}
+
+.deck::after {
+  transform: rotate(-3deg);
+}
+
+.turn {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 600ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.side {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.side .picture {
+  box-shadow: var(--shadow-hover);
+}
+
+.face,
+.deck[data-open='true'] .turn {
+  transform: rotateY(180deg);
+}
+
+/* Until the drawn picture arrives. */
+.deck[data-drawing='true']::before {
+  animation: shuffle 700ms ease-in-out infinite alternate;
+}
+
+@keyframes shuffle {
+  to {
+    transform: rotate(9deg) translateX(6%);
+  }
+}
+
+.drawn {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.drawn h2 {
+  margin: 0;
+  font-family: var(--font-serif-stack);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.drawn p {
+  max-width: 36ch;
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.quiet {
+  padding: 11px 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--fg-color);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quiet:hover {
+  border-color: var(--brand);
+  color: var(--brand-strong);
+}
+
+/* All cards ---------------------------------------------------------------- */
+
+.legend {
+  max-width: 62ch;
+  margin-bottom: 24px;
+}
+
+.legend h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-serif-stack);
+  font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+  font-weight: 500;
+}
+
+.legend p {
+  margin: 0;
+  color: var(--library-muted);
+  line-height: 1.6;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 44%), 1fr));
+  gap: clamp(12px, 2vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid a {
+  display: block;
+  border-radius: 6px;
+}
+
+.grid .picture,
+.aside .picture,
+.neighbour .picture,
+.found .picture {
+  box-shadow: var(--shadow-soft);
+}
+
+.grid .picture {
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+
+@media (hover: hover) {
+  .grid a:hover .picture {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+/* A card and its reading --------------------------------------------------- */
+
+.layout {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  padding-top: 16px;
+}
+
+.aside {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+
+.aside .picture {
+  width: 232px;
+}
+
+.aside > p {
+  max-width: 40ch;
+  margin: 16px 0 0;
+  color: var(--library-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.reading {
+  width: 100%;
+  max-width: 680px;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.reading > header {
+  text-align: center;
+}
+
+.reading h1 {
+  margin: 0;
+  font-family: var(--font-serif-stack);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.reading .tagline {
+  margin: 12px 0 0;
+  color: var(--library-muted);
+  font-family: var(--font-serif-stack);
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.reading h2 {
+  margin: 52px 0 14px;
+  font-family: var(--font-serif-stack);
+  font-size: clamp(1.45rem, 3vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+  scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.reading h2 > span,
+.guidance h2 {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--library-muted);
+  font-family: var(--font-sans-stack);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.reading h3 {
+  margin: 30px 0 8px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.reading p {
+  margin: 0 0 1em;
+}
+
+.reading :is(ul, ol) {
+  margin: 0 0 1em;
+  padding-left: 1.3em;
+}
+
+.reading li {
+  margin-bottom: 0.4em;
+}
+
+.reading ul {
+  list-style: disc;
+}
+
+.reading ol {
+  list-style: decimal;
+}
+
+.reading li::marker {
+  color: var(--brand-gold);
+}
+
+.reading blockquote {
+  margin: 26px 0;
+  padding: 4px 0 4px 20px;
+  border-left: 3px solid var(--brand-gold);
+  font-family: var(--font-serif-stack);
+  font-size: 1.1875rem;
+  line-height: 1.55;
+}
+
+.reading blockquote strong {
+  font-weight: 600;
+}
+
+.guidance {
+  margin-top: 28px;
+  padding: 22px 24px;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.guidance p {
+  margin: 0;
+  font-family: var(--font-serif-stack);
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+
+.painting {
+  margin: 32px 0 0;
+}
+
+.painting img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(76vh, 600px);
+  margin-inline: auto;
+  border-radius: 8px;
+}
+
+.painting figcaption {
+  margin-top: 14px;
+  color: var(--library-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.painting figcaption p {
+  margin-bottom: 2px;
+  color: var(--fg-color);
+  font-size: 1.0625rem;
+}
+
+.painting a {
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+
+.sources {
+  display: grid;
+  gap: 12px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.sources > p {
+  color: var(--library-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* Other cards -------------------------------------------------------------- */
+
+.more {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 16px;
+  padding-block: 36px 56px;
+}
+
+.more button {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+.neighbour {
+  display: flex;
+  flex-direction: column;
+  gap: 12px 14px;
+  font-family: var(--font-serif-stack);
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.neighbour:last-child {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.neighbour .picture {
+  flex-shrink: 0;
+  width: 72px;
+}
+
+.neighbour small {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--library-muted);
+  font-family: var(--font-sans-stack);
+  font-size: 0.8125rem;
+}
+
+.neighbour:hover {
+  color: var(--brand-strong);
+}
+
+/* Cards in the search ------------------------------------------------------ */
+
+.found {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 20px 28px;
+}
+
+.found a {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.found h3 {
+  margin: 2px 0 6px;
+  font-family: var(--font-serif-stack);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.found p {
+  margin: 0;
+  color: var(--library-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.found a:hover h3 {
+  color: var(--brand-strong);
+}
+
+/* On a computer ------------------------------------------------------------ */
+
+@media (min-width: 861px) {
+  .hero {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    justify-items: start;
+    column-gap: 48px;
+    padding-block: 48px 40px;
+    text-align: left;
+  }
+
+  /* The place of the title holds when a drawn card adds its name under it. */
+  .intro {
+    padding-top: 52px;
+  }
+
+  .deck {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    justify-self: center;
+    width: 280px;
+  }
+
+  .drawn {
+    justify-items: start;
+    align-content: start;
+    margin-top: 12px;
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+
+  .layout {
+    grid-template-columns: 340px minmax(0, 680px);
+    justify-content: center;
+    align-items: start;
+    gap: clamp(40px, 6vw, 80px);
+    padding-top: 32px;
+  }
+
+  .aside {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+    justify-items: start;
+  }
+
+  /* On a low screen the card is smaller, so that the words under it stay in sight. */
+  .aside .picture {
+    width: min(100%, 60vh - 160px);
+  }
+
+  .aside > p {
+    text-align: left;
+  }
+
+  .reading > header {
+    text-align: left;
+  }
+
+  .more {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .more button {
+    grid-column: 2;
+  }
+
+  .neighbour,
+  .neighbour:last-child {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .neighbour:last-child {
+    flex-direction: row-reverse;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn,
+  .grid .picture {
+    transition: none;
+  }
+
+  .deck[data-drawing='true']::before {
+    animation: none;
+  }
+}

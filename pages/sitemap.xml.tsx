@@ -4,6 +4,7 @@ import { loadArticles } from '@/lib/article-catalog'
 import { domain } from '@/lib/config'
 import { getTagCounts, tagToSlug } from '@/lib/get-articles'
 import { loadTales } from '@/lib/get-stories-from-notion'
+import { CARD_COUNT, cardPath, cardSharePicture } from '@/lib/oracle/oracle'
 import {
   ARTICLE_ARCHIVE_PAGE_SIZE,
   articleArchivePath,
@@ -47,6 +48,10 @@ export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
         url: canonicalUrl(`/${encodeURIComponent(article.slug)}`, origin),
         modified: article.modified,
         image: `${origin}${sharePicturePath(article)}`
+      })),
+      ...Array.from({ length: CARD_COUNT }, (_, index) => ({
+        url: canonicalUrl(cardPath(index + 1), origin),
+        image: `${origin}${cardSharePicture(index + 1)}`
       }))
     ])
     res.setHeader(

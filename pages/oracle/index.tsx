@@ -1,148 +1,84 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import cs from 'classnames'
 import { type GetStaticProps } from 'next'
 import Link from 'next/link'
-import { useState } from 'react'
 
+import { Footer } from '@/components/Footer'
+import { CardPicture } from '@/components/oracle/CardPicture'
+import styles from '@/components/oracle/oracle.module.css'
+import { OracleDeck } from '@/components/oracle/OracleDeck'
 import { PageHead } from '@/components/PageHead'
-import { getArticlesFromRecordMap } from '@/lib/get-articles'
-import { notion } from '@/lib/notion-api'
-import { withNotionRetry } from '@/lib/notion-retry'
-
-import styles from './oracle.module.css'
-
-interface OracleCard {
-  id: string
-  title: string
-  emoji: string
-  date: string | null
-  description: string
-}
+import { SiteHeader } from '@/components/SiteHeader'
+import { site } from '@/lib/config'
+import { ORACLE_CARDS } from '@/lib/oracle/cards'
+import { cardPath, type CardSummary } from '@/lib/oracle/oracle'
 
 interface OracleProps {
-  cards: OracleCard[]
+  cards: CardSummary[]
 }
 
-export const getStaticProps: GetStaticProps<OracleProps> = async () => {
-  const pageId = '19dd629f9cd280989eccfc6937f49bbb'
-  const recordMap = await withNotionRetry(() =>
-    notion.getPage(pageId, {
-      concurrency: 1,
-      signFileUrls: false,
-      maxViewsPerCollection: 1,
-      throwOnCollectionErrors: true
-    })
-  )
-  const cards = getArticlesFromRecordMap(recordMap, pageId)
-    .slice(0, 64)
-    .map((article) => ({
-      id: article.pageId,
-      title: article.title,
-      emoji: article.emoji || '🔮',
-      date: article.date
-        ? new Date(article.date).toISOString().slice(0, 10)
-        : null,
-      description: article.description
+export const getStaticProps: GetStaticProps<OracleProps> = () => ({
+  props: {
+    cards: ORACLE_CARDS.map(({ number, name, tagline }) => ({
+      number,
+      name,
+      tagline
     }))
-  return { props: { cards }, revalidate: 60 }
-}
-
-export default function OraclePage({ cards: oracleCards }: OracleProps) {
-  const [selectedCard, setSelectedCard] = useState<OracleCard | null>(null)
-  const [isModalOpen, setIsModalOpen] = useState(false)
-
-  const handleCardClick = (card: OracleCard) => {
-    setSelectedCard(card)
-    setIsModalOpen(true)
   }
+})
 
-  const closeModal = () => {
-    setIsModalOpen(false)
-    setSelectedCard(null)
-  }
-
+export default function OraclePage({ cards }: OracleProps) {
   return (
-    <div className={styles.container}>
+    <div className='zn-page zn-library'>
       <PageHead
-        title='Оракул | Извор · Азайра'
-        description='Изтегли карта от оракула в Извор и открий есенция за размисъл и вдъхновение.'
+        site={site}
+        url={`https://${site.domain}/oracle`}
+        title='Оракул: 64 карти за съзерцание · Извор'
+        description='Изтегли карта или разгледай всичките 64. Всяка има картина, напътствие, прочит и една стъпка за днес.'
+        image='/snimka/oracle.jpg'
       />
+      <SiteHeader active='oracle' />
 
-      <div className={styles.backgroundImage} />
-      <div className={styles.backgroundGradient} />
+      <main className='zn-page-main'>
+        <section className={cs('zn-container', styles.hero)}>
+          <div className={styles.intro}>
+            <p className='zn-library-eyebrow'>64 карти за съзерцание</p>
+            <h1>Оракул</h1>
+            <p>
+              Спри за миг с въпрос, който те занимава, и изтегли карта. Или
+              разгледай всичките 64.
+            </p>
+          </div>
+          <OracleDeck cards={cards} />
+        </section>
 
-      <nav className={styles.navigation}>
-        <Link href='/' className={styles.backLink}>
-          ← Към Извор
-        </Link>
-      </nav>
-
-      <div className={styles.content}>
-        <header className={styles.header}>
-          <h1 className={styles.title}>Оракул</h1>
-          <p className={styles.subtitle}>
-            Галерия от 64 карти за медитация и съзерцание
-          </p>
-        </header>
-
-        {oracleCards.length === 0 && (
-          <p role='status'>Все още няма публикувани карти.</p>
-        )}
-        <div className={styles.gallery}>
-          {oracleCards.map((card, index) => (
-            <motion.button
-              type='button'
-              key={card.id}
-              className={styles.card}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.02, duration: 0.3 }}
-              whileHover={{ scale: 1.05, y: -5 }}
-              onClick={() => handleCardClick(card)}
-            >
-              <div className={styles.cardContent}>
-                <div className={styles.cardEmoji}>{card.emoji}</div>
-                <h3 className={styles.cardTitle}>{card.title}</h3>
-                <p className={styles.cardDate}>{card.date}</p>
-              </div>
-              <div className={styles.cardOverlay}>
-                <span>Виж карта</span>
-              </div>
-            </motion.button>
-          ))}
-        </div>
-      </div>
-
-      <AnimatePresence>
-        {isModalOpen && selectedCard && (
-          <motion.div
-            className={styles.modal}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={closeModal}
-          >
-            <motion.div
-              className={styles.modalContent}
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button className={styles.closeButton} onClick={closeModal}>
-                ×
-              </button>
-              <div className={styles.modalCard}>
-                <div className={styles.modalEmoji}>{selectedCard.emoji}</div>
-                <h2 className={styles.modalTitle}>{selectedCard.title}</h2>
-                <p className={styles.modalDate}>{selectedCard.date}</p>
-                <p className={styles.modalDescription}>
-                  {selectedCard.description}
-                </p>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        <section
+          className='zn-container zn-library-section'
+          aria-labelledby='cards'
+        >
+          <div className={styles.legend}>
+            <h2 id='cards'>Всички карти</h2>
+            <p>
+              Върху всяка карта има знак от И Дзин и три думи. Сянката е
+              моделът, който стеснява, дарбата е възможността в него, а сидхи е
+              духовният хоризонт.
+            </p>
+          </div>
+          <ul className={styles.grid}>
+            {cards.map(({ number, name }) => (
+              <li key={number}>
+                <Link href={cardPath(number)} prefetch={false}>
+                  <CardPicture
+                    number={number}
+                    alt={`Карта ${number}: ${name}`}
+                    sizes='(max-width: 560px) 45vw, (max-width: 1180px) 25vw, 180px'
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+      <Footer />
     </div>
   )
 }

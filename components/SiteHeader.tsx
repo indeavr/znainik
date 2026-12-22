@@ -3,6 +3,7 @@ import { IoBookmarksOutline } from '@react-icons/all-files/io5/IoBookmarksOutlin
 import { IoBookOutline } from '@react-icons/all-files/io5/IoBookOutline'
 import { IoGlobeOutline } from '@react-icons/all-files/io5/IoGlobeOutline'
 import { IoHomeOutline } from '@react-icons/all-files/io5/IoHomeOutline'
+import { IoLayersOutline } from '@react-icons/all-files/io5/IoLayersOutline'
 import { IoMoonSharp } from '@react-icons/all-files/io5/IoMoonSharp'
 import { IoPricetagsOutline } from '@react-icons/all-files/io5/IoPricetagsOutline'
 import { IoSunnyOutline } from '@react-icons/all-files/io5/IoSunnyOutline'
@@ -39,6 +40,12 @@ const PRIMARY_NAV: NavItem[] = [
     label: 'Приказки',
     active: 'prikazki',
     icon: <IoBookOutline />
+  },
+  {
+    href: '/oracle',
+    label: 'Оракул',
+    active: 'oracle',
+    icon: <IoLayersOutline />
   },
   { href: '/dao', label: 'Дао', active: 'dao', icon: <FaYinYang /> }
 ]
