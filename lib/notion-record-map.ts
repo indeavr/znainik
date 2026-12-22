@@ -1,5 +1,5 @@
 import type { NotionAPI } from 'notion-client'
-import type { ExtendedRecordMap } from 'notion-types'
+import type { Block, ExtendedRecordMap } from 'notion-types'
 import {
   getBlockCollectionId,
   getPageContentBlockIds,
@@ -7,9 +7,11 @@ import {
 } from 'notion-utils'
 import pMap from 'p-map'
 
+import { changeBlocks } from './change-blocks'
 import {
   getNotionBlockValue,
-  getNotionCollectionViewValue
+  getNotionCollectionViewValue,
+  getNotionEmojiValue
 } from './get-notion-block-value'
 import { withNotionRetry } from './notion-retry'
 
@@ -55,6 +57,26 @@ export function normalizeNotionApiRecordMap(
       }
     }
   }
+}
+
+/** An icon that is one of the workspace's own emoji names it, not its picture. */
+const CUSTOM_EMOJI = /^notion:\/\/custom_emoji\/[^/]+\/([\da-f-]+)$/i
+
+/** The page with the address of the picture in each such icon. */
+export function withEmojiPictures(
+  recordMap: ExtendedRecordMap
+): ExtendedRecordMap {
+  const { custom_emoji: emoji } = recordMap as {
+    custom_emoji?: Record<string, { value?: unknown }>
+  }
+  if (!emoji) return recordMap
+  return changeBlocks(recordMap, (block) => {
+    const id = CUSTOM_EMOJI.exec(block.format?.page_icon ?? '')?.[1]
+    const url = id && getNotionEmojiValue(emoji[id])?.url
+    return url
+      ? ({ ...block, format: { ...block.format, page_icon: url } } as Block)
+      : block
+  })
 }
 
 /**

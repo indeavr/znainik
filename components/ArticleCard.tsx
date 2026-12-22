@@ -4,9 +4,18 @@ import Link from 'next/link'
 import * as React from 'react'
 
 import type { Article } from '@/lib/get-articles'
+import { comesAsItIs } from '@/lib/pictures'
 import { type SearchMatch } from '@/lib/search/search'
 
 import { articlePath, FoundText } from './FoundText'
+
+/** How wide a cover is drawn: more than its frame, which cuts it, where the frame is taller. */
+const COVER_SIZES = {
+  default: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px',
+  lead: '(max-width: 640px) 100vw, 600px',
+  compact: '(max-width: 640px) 220px, 280px',
+  catalog: '(max-width: 640px) 180px, (max-width: 1024px) 50vw, 400px'
+}
 
 function formatDate(date: number | null): string | null {
   if (!date) return null
@@ -28,7 +37,7 @@ export function ArticleCard({
   match
 }: {
   article: Article
-  variant?: 'default' | 'lead' | 'compact' | 'catalog'
+  variant?: keyof typeof COVER_SIZES
   priority?: boolean
   /** When it was found by its text: the card shows the place and opens the article there. */
   match?: SearchMatch
@@ -50,14 +59,9 @@ export function ArticleCard({
             priority={priority}
             fill
             onError={() => setFailedCover(article.cover)}
-            unoptimized={/\.gif(?:[?#]|$)/i.test(article.cover)}
-            sizes={
-              variant === 'compact'
-                ? '120px'
-                : variant === 'catalog'
-                  ? '(max-width: 640px) 96px, (max-width: 1024px) 50vw, 400px'
-                  : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px'
-            }
+            unoptimized={comesAsItIs(article.cover)}
+            sizes={COVER_SIZES[variant]}
+            quality={100}
           />
         ) : (
           <div className='zn-card-cover-fallback' aria-hidden='true'>

@@ -78,6 +78,18 @@ const createNextConfig = (phase) =>
         { protocol: 'https', hostname: 's3.us-west-2.amazonaws.com' }
       ],
       formats: ['image/avif', 'image/webp'],
+      // 960 to 1440 are what the text of an article needs on phones and computers, 2400 is a cover
+      // on a sharp screen, 512 a card on a phone. The rest are the defaults, for pages that are
+      // already open.
+      imageSizes: [16, 32, 48, 64, 96, 128, 256, 384, 512],
+      deviceSizes: [
+        640, 750, 828, 960, 1080, 1200, 1320, 1440, 1920, 2048, 2400, 3840
+      ],
+      // The pictures of the articles are prepared at 100: the right size saves far more than
+      // a worse picture would.
+      qualities: [60, 75, 100],
+      // A picture never changes under its address, so it is prepared once and kept for a month.
+      minimumCacheTTL: 31 * 24 * 60 * 60,
       dangerouslyAllowSVG: true,
       contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;"
     },

@@ -96,6 +96,9 @@
       "ignoreMissing": [
         "@remix-run/react"
       ]
+    },
+    "patchedDependencies": {
+      "react-notion-x@7.10.0": "patches/react-notion-x@7.10.0.patch"
     }
   },
   "prettier": "@fisch0920/config/prettier",

@@ -71,6 +71,7 @@ export default function OraclePage({ cards }: OracleProps) {
                     number={number}
                     alt={`Карта ${number}: ${name}`}
                     sizes='(max-width: 560px) 45vw, (max-width: 1180px) 25vw, 180px'
+                    quality={75}
                   />
                 </Link>
               </li>

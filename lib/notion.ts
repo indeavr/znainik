@@ -8,20 +8,16 @@ import { mergeRecordMaps } from 'notion-utils'
 import pMap from 'p-map'
 import pMemoize from 'p-memoize'
 
-import {
-  isPreviewImageSupportEnabled,
-  navigationLinks,
-  navigationStyle,
-  rootNotionPageId
-} from './config'
+import { navigationLinks, navigationStyle, rootNotionPageId } from './config'
 import { getTweetsMap } from './get-tweets'
 import { notion } from './notion-api'
 import {
   hydrateNotionCollectionQueries,
-  normalizeNotionApiRecordMap
+  normalizeNotionApiRecordMap,
+  withEmojiPictures
 } from './notion-record-map'
 import { withNotionRetry } from './notion-retry'
-import { getPreviewImageMap } from './preview-images'
+import { withPreviewImages } from './preview-images'
 
 /** Per-collection merge so two pages sharing a database do not clobber view queries. */
 function deepMergeCollectionQuery(
@@ -116,10 +112,7 @@ export async function getPage(pageId: string): Promise<ExtendedRecordMap> {
     }
   }
 
-  if (isPreviewImageSupportEnabled) {
-    const previewImageMap = await getPreviewImageMap(recordMap)
-    ;(recordMap as any).preview_images = previewImageMap
-  }
+  recordMap = await withPreviewImages(withEmojiPictures(recordMap))
 
   await getTweetsMap(recordMap)
 

@@ -9,12 +9,15 @@ export function CardPicture({
   number,
   alt = '',
   sizes,
+  quality = 100,
   priority,
   onReady
 }: {
   number: number | 'back'
   alt?: string
   sizes: string
+  /** 75 where many cards stand together, to choose from. */
+  quality?: 75 | 100
   priority?: boolean
   /** Called when there is something to show, or nothing more to wait for. */
   onReady?: () => void
@@ -27,6 +30,7 @@ export function CardPicture({
       width={760}
       height={1266}
       sizes={sizes}
+      quality={quality}
       priority={priority}
       onLoad={onReady}
       onError={onReady}

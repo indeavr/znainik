@@ -417,7 +417,7 @@ export default function HomePage({ articles, tags }: HomeProps) {
                   src='/story/covers/zlatnata-yabalka.png'
                   alt=''
                   fill
-                  sizes='(max-width: 640px) 96px, 200px'
+                  sizes='(max-width: 640px) 290px, 330px'
                 />
               </div>
               <div>
@@ -453,7 +453,7 @@ export default function HomePage({ articles, tags }: HomeProps) {
                   src='/dao-background.png'
                   alt=''
                   fill
-                  sizes='(max-width: 640px) 96px, 200px'
+                  sizes='(max-width: 640px) 290px, 330px'
                 />
               </div>
               <div>

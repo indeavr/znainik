@@ -8,8 +8,11 @@ import { mapImageUrl } from '@/lib/map-image-url'
 import { type Tale } from '@/lib/story'
 import { useDarkMode } from '@/lib/use-dark-mode'
 
+import { ArticlePicture } from '../ArticlePicture'
 import { EpisodeTimeline } from './EpisodeTimeline'
 import { HeroTags } from './HeroTags'
+
+const TALE_COMPONENTS = { Image: ArticlePicture }
 
 /** Interactive tale page: timeline + centered episode body + hero slug tags. */
 export function StoryExperience({
@@ -72,6 +75,9 @@ export function StoryExperience({
                     fullPage={false}
                     mapImageUrl={mapImageUrl}
                     darkMode={isDarkMode}
+                    components={TALE_COMPONENTS}
+                    previewImages
+                    forceCustomImages
                   />
                 </div>
               ) : (

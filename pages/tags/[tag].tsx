@@ -1,4 +1,5 @@
 import { type GetStaticPaths, type GetStaticProps } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import * as React from 'react'
 
@@ -107,7 +108,14 @@ export default function TagPage({ tag, articles }: TagPageProps) {
           </span>
           <h1 className='zn-hero-title zn-tag-title'>
             <span className='zn-tag-title-icon'>
-              <img src={getTagIcon(tag)} alt={tag} />
+              <Image
+                src={getTagIcon(tag)}
+                alt={tag}
+                width={48}
+                height={48}
+                sizes='48px'
+                priority
+              />
             </span>
             {tag}
           </h1>

@@ -105,13 +105,11 @@
   }
 
   /* Pictures at most 12 cm high, in their own proportions, so a tall one does not
-     leave half a page empty before it. The hidden sizer sets the box. */
+     leave half a page empty before it. */
   .notion-asset-wrapper-image > div {
-    height: auto !important;
     align-items: center;
   }
 
-  .notion-asset-wrapper-image img[aria-hidden='true'],
   .notion-asset-wrapper-image > div > img {
     width: auto !important;
     max-height: 12cm !important;

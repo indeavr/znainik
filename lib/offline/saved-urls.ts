@@ -28,43 +28,6 @@ export function staticAssetsInHtml(html: string): string[] {
   return [...found]
 }
 
-/**
- * The optimised pictures a server-rendered page shows, each in the one size this
- * screen would load. Pictures further down are listed only in their <noscript>
- * fallback until they scroll into view, so the HTML is the full list.
- */
-export function pictureUrlsInHtml(
-  html: string,
-  pixelRatio: number,
-  viewportWidth: number
-): string[] {
-  const found = new Set<string>()
-  for (const match of html.matchAll(/srcset="([^"]+)"/gi)) {
-    const candidates = match[1]!
-      .replaceAll('&amp;', '&')
-      .split(/,\s+/)
-      .map((candidate) => {
-        const [url = '', descriptor = '1x'] = candidate.trim().split(/\s+/)
-        return {
-          url,
-          kind: descriptor.slice(-1),
-          size: Number.parseFloat(descriptor)
-        }
-      })
-      .filter((candidate) => candidate.url.startsWith('/_next/image?'))
-      .toSorted((a, b) => a.size - b.size)
-    if (candidates.length === 0) continue
-    // 1x/2x: the density that covers this screen; widths: the width that does.
-    const need =
-      candidates[0]!.kind === 'w' ? viewportWidth * pixelRatio : pixelRatio
-    const pick =
-      candidates.find((candidate) => candidate.size >= need) ??
-      candidates.at(-1)!
-    found.add(pick.url)
-  }
-  return [...found]
-}
-
 /** The build a server-rendered page belongs to. */
 export function buildIdOf(html: string): string | null {
   return html.match(/"buildId":"([^"]+)"/)?.[1] ?? null

@@ -52,3 +52,10 @@ export function getNotionCollectionViewValue(
 ): CollectionView | undefined {
   return unwrapNotionMapNode<CollectionView>(node)
 }
+
+/** Unwraps `custom_emoji` map entries: the workspace's own emoji. */
+export function getNotionEmojiValue(
+  node: { value?: unknown } | undefined
+): { id: string; url?: string } | undefined {
+  return unwrapNotionMapNode<{ id: string; url?: string }>(node)
+}

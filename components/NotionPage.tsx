@@ -1,6 +1,5 @@
 import cs from 'classnames'
 import dynamic from 'next/dynamic'
-import Image from 'next/legacy/image'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { type PageBlock } from 'notion-types'
@@ -39,6 +38,7 @@ import { useWholeIcons } from '@/lib/use-whole-icons'
 
 import { ArticleEnd } from './ArticleEnd'
 import { ArticleHeader } from './ArticleHeader'
+import { ArticlePicture } from './ArticlePicture'
 import { AuthorCard } from './AuthorCard'
 import { CommentSection } from './comments/CommentSection'
 import { Footer } from './Footer'
@@ -231,7 +231,7 @@ export function NotionPage({
 
   const components = React.useMemo<Partial<NotionComponents>>(
     () => ({
-      nextLegacyImage: Image,
+      Image: ArticlePicture,
       nextLink: Link,
       Code,
       Collection,
@@ -411,6 +411,7 @@ export function NotionPage({
         rootDomain={site.domain}
         fullPage={!isLiteMode}
         previewImages={!!recordMap.preview_images}
+        forceCustomImages
         showCollectionViewDropdown={false}
         defaultPageIcon={config.defaultPageIcon}
         defaultPageCover={config.defaultPageCover}
