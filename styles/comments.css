@@ -242,7 +242,7 @@
   padding: 0.65rem 1.25rem;
   font-weight: 600;
   font-size: 0.92rem;
-  color: #fff;
+  color: var(--on-brand);
   background: var(--brand-gradient);
   cursor: pointer;
   transition: transform 160ms ease, opacity 160ms ease;
@@ -274,13 +274,9 @@
 }
 
 .zn-comments-error {
-  color: #c2410c;
+  color: var(--danger);
   font-size: 0.88rem;
   margin: 0;
-}
-
-.dark-mode .zn-comments-error {
-  color: #fb923c;
 }
 
 .zn-comments-signout {

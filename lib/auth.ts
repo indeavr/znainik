@@ -66,12 +66,13 @@ export function requireSameOrigin(req: Request) {
   }
 }
 
-export async function readAuthBody(req: Request) {
+export async function readAuthBody(req: Request, maxLength = 8192) {
   if (!req.headers.get('content-type')?.startsWith('application/json')) {
     throw new AuthError(415, 'Невалиден формат.')
   }
   const text = await req.text()
-  if (text.length > 8192) throw new AuthError(413, 'Заявката е твърде голяма.')
+  if (text.length > maxLength)
+    throw new AuthError(413, 'Заявката е твърде голяма.')
   try {
     const body: unknown = JSON.parse(text)
     if (!body || typeof body !== 'object' || Array.isArray(body))
@@ -138,7 +139,8 @@ export async function sessionFromToken(token: string): Promise<GcSession> {
       id: `gc:${user.id}`,
       email: user.email,
       name: typeof user.name === 'string' ? user.name : '',
-      image: null
+      image: null,
+      isAdmin: user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
     }
   }
 }
