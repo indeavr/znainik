@@ -92,7 +92,11 @@ export function CommandPalette() {
       setActiveIndex(0)
       const previousFocus = document.activeElement as HTMLElement | null
       const previousOverflow = document.body.style.overflow
-      const id = window.setTimeout(() => inputRef.current?.focus(), 30)
+      // The last search is still there to go on with, and the first letter of a new one replaces it.
+      const id = window.setTimeout(() => {
+        inputRef.current?.focus()
+        inputRef.current?.select()
+      }, 30)
       document.body.style.overflow = 'hidden'
       function trapFocus(event: KeyboardEvent) {
         if (event.key !== 'Tab') return

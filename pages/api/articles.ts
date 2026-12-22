@@ -4,7 +4,10 @@ import { loadArticles } from '@/lib/article-catalog'
 
 /**
  * JSON feed of all articles ("Есенции") for the ⌘K palette and related posts.
- * Short edge cache so a publish shows up without waiting a day.
+ *
+ * Reading Notion takes about three seconds, so nobody waits for it: the edge answers at once with
+ * the list it has and renews it behind, and a publish shows from the second request on. The page
+ * for letters needs the newest article on the first one and asks with `?fresh=1`.
  */
 export default async function handler(
   req: NextApiRequest,
@@ -19,7 +22,9 @@ export default async function handler(
 
     res.setHeader(
       'Cache-Control',
-      'public, s-maxage=30, stale-while-revalidate=30'
+      req.query.fresh
+        ? 'private, no-store'
+        : 'public, s-maxage=30, stale-while-revalidate=86400'
     )
     return res.status(200).json({ articles })
   } catch (err: unknown) {
