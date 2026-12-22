@@ -3,9 +3,16 @@ import * as React from 'react'
 
 import type { Article } from '@/lib/get-articles'
 import { fetchArticleFeed } from '@/lib/article-feed'
-import { searchArticles } from '@/lib/article-search'
+import {
+  type ArticleResult,
+  askedFor,
+  useArticleSearch
+} from '@/lib/search/use-article-search'
 
 import { ContentSkeleton } from './ContentSkeleton'
+import { articlePath, FoundText } from './FoundText'
+
+const SHOWN = 20
 
 /** Fired by header search triggers to open the palette programmatically. */
 export const OPEN_SEARCH_EVENT = 'zn:open-search'
@@ -17,8 +24,8 @@ export function openCommandPalette() {
 }
 
 /**
- * A ⌘K / Ctrl+K command palette that searches all articles by words and topics
- * (client-side over the cached /api/articles feed) and jumps to a page.
+ * A ⌘K / Ctrl+K command palette that searches all articles, at once by title and
+ * topic and a moment later by their text, and jumps to the place.
  */
 export function CommandPalette() {
   const router = useRouter()
@@ -115,31 +122,38 @@ export function CommandPalette() {
     }
   }, [open])
 
-  const results = React.useMemo(
-    () => searchArticles(articles, query).slice(0, 12),
-    [articles, query]
-  )
+  const asked = askedFor(query)
+  const search = useArticleSearch(articles, open ? asked : '')
+  const results = search.results.slice(0, SHOWN)
 
   const go = React.useCallback(
-    (article: Article) => {
+    ({ article, match }: ArticleResult) => {
       setOpen(false)
       setQuery('')
-      void router.push(`/${article.slug}`)
+      void router.push(articlePath(article.slug, match))
     },
     [router]
   )
 
+  const moveTo = (index: number) => {
+    const next = Math.max(0, Math.min(index, results.length - 1))
+    setActiveIndex(next)
+    document
+      .getElementById(`zn-cmdk-${next}`)
+      ?.scrollIntoView({ block: 'nearest' })
+  }
+
   const onInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
-      setActiveIndex((i) => Math.max(0, Math.min(i + 1, results.length - 1)))
+      moveTo(activeIndex + 1)
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
-      setActiveIndex((i) => Math.max(i - 1, 0))
+      moveTo(activeIndex - 1)
     } else if (e.key === 'Enter') {
       e.preventDefault()
-      const article = results[Math.min(activeIndex, results.length - 1)]
-      if (article) go(article)
+      const result = results[Math.min(activeIndex, results.length - 1)]
+      if (result) go(result)
     }
   }
 
@@ -168,6 +182,14 @@ export function CommandPalette() {
             className='zn-cmdk-input'
             placeholder='Търси по дума или тема…'
             aria-label='Търси статии'
+            role='combobox'
+            aria-expanded={results.length > 0}
+            aria-controls='zn-cmdk-results'
+            aria-activedescendant={
+              results.length > 0 ? `zn-cmdk-${activeIndex}` : undefined
+            }
+            autoComplete='off'
+            enterKeyHint='go'
             value={query}
             onChange={(e) => {
               setQuery(e.target.value)
@@ -199,36 +221,59 @@ export function CommandPalette() {
               </button>
             </div>
           )}
-          {loaded && !error && results.length === 0 && (
-            <div className='zn-cmdk-empty'>
-              {query ? 'Няма съвпадения' : 'Започни да пишеш…'}
-            </div>
+          {loaded && !error && (
+            <p className='zn-cmdk-note' role='status'>
+              {results.length === 0
+                ? search.isSearching
+                  ? 'Търся в текста на статиите…'
+                  : `Няма статии за „${asked}“. Опитай с друга дума.`
+                : search.partial
+                  ? 'Няма статия с всички тези думи. Най-близките:'
+                  : search.corrected
+                    ? `Показвам най-близкото: „${search.corrected}“`
+                    : search.isIncomplete
+                      ? 'Само в заглавията и темите: текстът на статиите в момента не е достъпен.'
+                      : ''}
+            </p>
           )}
-          {!error &&
-            results.map((article, index) => (
-              <button
-                type='button'
-                key={article.pageId}
-                className='zn-cmdk-item'
-                data-active={index === activeIndex}
-                onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => go(article)}
-              >
-                <span className='zn-cmdk-item-emoji'>
-                  {article.emoji || '✦'}
-                </span>
-                <span className='zn-cmdk-item-text'>
-                  <div className='zn-cmdk-item-title'>{article.title}</div>
-                  {(article.description || article.tags.length > 0) && (
-                    <div className='zn-cmdk-item-sub'>
-                      {article.tags.length > 0
-                        ? article.tags.join(' · ')
-                        : article.description}
-                    </div>
-                  )}
-                </span>
-              </button>
-            ))}
+          <div id='zn-cmdk-results' role='listbox' aria-label='Статии'>
+            {!error &&
+              results.map((result, index) => {
+                const { article, match } = result
+                return (
+                  <button
+                    type='button'
+                    key={article.pageId}
+                    id={`zn-cmdk-${index}`}
+                    role='option'
+                    aria-selected={index === activeIndex}
+                    tabIndex={-1}
+                    className='zn-cmdk-item'
+                    data-active={index === activeIndex}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={() => go(result)}
+                  >
+                    <span className='zn-cmdk-item-emoji'>
+                      {article.emoji || '✦'}
+                    </span>
+                    <span className='zn-cmdk-item-text'>
+                      <span className='zn-cmdk-item-title'>
+                        {article.title}
+                      </span>
+                      {match?.excerpt ? (
+                        <span className='zn-cmdk-item-found'>
+                          <FoundText match={match} />
+                        </span>
+                      ) : (
+                        <span className='zn-cmdk-item-sub'>
+                          {article.tags.join(' · ') || article.description}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                )
+              })}
+          </div>
         </div>
 
         <div className='zn-cmdk-footer'>
