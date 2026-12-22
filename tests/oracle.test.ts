@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import test from 'node:test'
 
+import { type ExtendedRecordMap } from 'notion-types'
+
 import { ORACLE_CARDS } from '../lib/oracle/cards'
+import { cardOfNotionPage } from '../lib/oracle/notion-card'
 import {
   CARD_COUNT,
   cardNumber,
@@ -155,4 +158,28 @@ void test('a word that only the cards have is not taken for a mistyped one', () 
   const answer = answerWithCards(articles, 'магнолия')
   assert.equal(answer.corrected, undefined)
   assert.equal(answer.cards?.[0]?.slug, 'oracle/22')
+})
+
+const notionPage = (id: string, parent_id: string, title: string) => ({
+  [id]: { value: { id, parent_id, properties: { title: [[title]] } } }
+})
+
+void test('a process in Notion opens as its card', () => {
+  const processes = '19dd629f-9cd2-80ee-8020-000ba223b8e4'
+  const recordMap = {
+    block: {
+      ...notionPage('named', processes, '⚡14✺ Име'),
+      ...notionPage('inside', 'column', 'Още за нея'),
+      ...notionPage('column', 'named', ''),
+      ...notionPage('unnumbered', processes, 'Без число'),
+      ...notionPage('article', 'articles', '14 мисли')
+    }
+  } as unknown as ExtendedRecordMap
+  const open = (id: string) => cardOfNotionPage(recordMap, id)
+
+  assert.equal(open('named'), '/oracle/14')
+  assert.equal(open('inside'), '/oracle/14')
+  assert.equal(open('unnumbered'), '/oracle')
+  assert.equal(open('article'), undefined)
+  assert.equal(open('missing'), undefined)
 })
