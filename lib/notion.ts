@@ -11,7 +11,8 @@ import pMemoize from 'p-memoize'
 import {
   isPreviewImageSupportEnabled,
   navigationLinks,
-  navigationStyle
+  navigationStyle,
+  rootNotionPageId
 } from './config'
 import { getTweetsMap } from './get-tweets'
 import { notion } from './notion-api'
@@ -125,6 +126,7 @@ export async function getPage(pageId: string): Promise<ExtendedRecordMap> {
   return recordMap
 }
 
+/** Under the library's root only: the ancestor in the request can be anybody's page. */
 export async function search(params: SearchParams): Promise<SearchResults> {
-  return notion.search(params)
+  return notion.search({ ...params, ancestorId: rootNotionPageId })
 }
