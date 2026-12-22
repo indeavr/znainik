@@ -1171,6 +1171,8 @@
       transparent 55%
     ),
     var(--surface);
+  /* Else the glow starts anew under the border and draws a thin line along the bottom. */
+  background-origin: border-box;
   box-shadow: var(--shadow-soft);
   text-align: center;
 }
