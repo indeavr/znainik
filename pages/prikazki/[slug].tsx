@@ -6,6 +6,7 @@ import pMap from 'p-map'
 import * as React from 'react'
 import { NotionRenderer } from 'react-notion-x'
 
+import { ArticlePicture } from '@/components/ArticlePicture'
 import { Footer } from '@/components/Footer'
 import { Loading } from '@/components/Loading'
 import { PageHead } from '@/components/PageHead'
@@ -17,6 +18,7 @@ import { loadTales } from '@/lib/get-stories-from-notion'
 import { mapImageUrl } from '@/lib/map-image-url'
 import { notion } from '@/lib/notion-api'
 import { withNotionRetry } from '@/lib/notion-retry'
+import { withPreviewImages } from '@/lib/preview-images'
 import { type Tale } from '@/lib/story'
 import { findCanonicalNotionPageId } from '@/lib/story-canonical'
 import { useDarkMode } from '@/lib/use-dark-mode'
@@ -52,11 +54,13 @@ export const getStaticProps: GetStaticProps<TaleProps> = async ({ params }) => {
     tale.episodes,
     async (episode) => {
       if (!episode.notionPageId) return
-      notionPages[episode.id] = await withNotionRetry(() =>
-        notion.getPage(episode.notionPageId!, {
-          concurrency: 1,
-          throwOnCollectionErrors: true
-        })
+      notionPages[episode.id] = await withPreviewImages(
+        await withNotionRetry(() =>
+          notion.getPage(episode.notionPageId!, {
+            concurrency: 1,
+            throwOnCollectionErrors: true
+          })
+        )
       )
     },
     { concurrency: 2 }
@@ -77,7 +81,9 @@ export const getStaticProps: GetStaticProps<TaleProps> = async ({ params }) => {
         )
         canonicalPage =
           (episodeMatch && notionPages[episodeMatch.id]) ||
-          (await withNotionRetry(() => notion.getPage(canonicalId)))
+          (await withPreviewImages(
+            await withNotionRetry(() => notion.getPage(canonicalId))
+          ))
       }
     } catch (err) {
       console.error(
@@ -99,6 +105,8 @@ export const getStaticProps: GetStaticProps<TaleProps> = async ({ params }) => {
   }
 }
 
+const TALE_COMPONENTS = { Image: ArticlePicture }
+
 function CanonicalBody({ recordMap }: { recordMap: ExtendedRecordMap }) {
   const { isDarkMode } = useDarkMode()
   return (
@@ -108,6 +116,9 @@ function CanonicalBody({ recordMap }: { recordMap: ExtendedRecordMap }) {
         fullPage={false}
         mapImageUrl={mapImageUrl}
         darkMode={isDarkMode}
+        components={TALE_COMPONENTS}
+        previewImages
+        forceCustomImages
       />
     </div>
   )

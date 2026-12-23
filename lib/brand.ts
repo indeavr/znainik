@@ -1,23 +1,20 @@
 /**
  * Azaira / Извор brand assets.
  *
- * Asset guide (all under /public/logo):
- * - header:        logo-symbol-big — crisp dragonfly for nav (dark tile)
- * - wordmark:      logo-sign-transparent — horizontal AZAIRA for footer
- * - icon:          logo-circle — favicon / small marks (indigo disc)
- * - appIcon:       logo-square-big — PWA / apple-touch
- * - lockup:        logo-circle-sign — symbol + AZAIRA in a circle
+ * The full-size marks are in public/logo. What the pages show are small copies of them, about three
+ * times the size they are drawn in: the header symbol and the footer wordmark in components/logo,
+ * the icons here.
  */
 export const brand = {
   siteName: 'Извор',
   alt: 'Azaira Извор',
-  logos: {
-    header: '/logo/logo-symbol-big.png',
-    wordmark: '/logo/logo-sign-transparent.png',
-    icon: '/logo/logo-circle.png',
-    appIcon: '/logo/logo-square-big.png',
-    lockup: '/logo/logo-circle-sign.png'
+  /** For search engines. */
+  logo: '/logo/logo-square-big.png',
+  icons: {
+    /** The browser tab. */
+    tab: '/logo/icon-48.png',
+    large: '/logo/icon-192.png',
+    /** The home screen of an iPhone. */
+    home: '/logo/icon-180.png'
   }
 } as const
-
-export type BrandLogoVariant = keyof typeof brand.logos

@@ -74,30 +74,6 @@
   display: block;
 }
 
-.zn-brand-logo-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
-  display: block;
-}
-
-.zn-brand-logo-app {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  object-fit: cover;
-  display: block;
-}
-
-.zn-brand-logo-lockup {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  object-fit: cover;
-  display: block;
-}
-
 .zn-notion-brand {
   display: inline-flex;
   align-items: center;

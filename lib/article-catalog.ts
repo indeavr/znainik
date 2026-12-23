@@ -6,6 +6,7 @@ import { rootNotionPageId } from './config'
 import { type Article, getArticlesFromRecordMap } from './get-articles'
 import { notion } from './notion-api'
 import { withNotionRetry } from './notion-retry'
+import { withCoverRatios } from './preview-images'
 
 /**
  * One fresh read of the root gallery.
@@ -37,10 +38,14 @@ async function loadArticlesFresh(): Promise<Article[]> {
     )
   }
 
-  return withArticleExcerpts(articles, recordMap, async (ids) => {
-    const result = await withNotionRetry(() => notion.getBlocks(ids))
-    return result.recordMap.block
-  })
+  return withArticleExcerpts(
+    await withCoverRatios(articles),
+    recordMap,
+    async (ids) => {
+      const result = await withNotionRetry(() => notion.getBlocks(ids))
+      return result.recordMap.block
+    }
+  )
 }
 
 export const loadArticles = pMemoize(loadArticlesFresh, {

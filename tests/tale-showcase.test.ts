@@ -68,7 +68,7 @@ void test('the four tales are on the shelf in order, each with a cover', () => {
 
 void test('every picture on the page exists in public/', () => {
   const images = [
-    ...Object.values(COVERS).flatMap((cover) => [cover.small, cover.large]),
+    ...Object.values(COVERS).map((cover) => cover.src),
     ...FI.scenes.map((scene) => scene.image),
     ...AMBRIA.scenes.map((scene) => scene.image),
     ...AZAIRA.epochs.map((epoch) => `/prikazki/epochs/${epoch.image}.webp`),

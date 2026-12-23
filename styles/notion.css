@@ -40,6 +40,11 @@
   margin-bottom: 1em;
 }
 
+/* A picture is shown whole. Notion also remembers a height, for the width of its own page. */
+.notion-asset-wrapper-image > div {
+  height: auto !important;
+}
+
 .notion-asset-wrapper-video > div,
 .notion-asset-wrapper-video video {
   width: 100% !important;
@@ -237,7 +242,6 @@
 }
 
 .notion-page-cover-wrapper,
-.notion-page-cover-wrapper span,
 .notion-page-cover-wrapper img {
   max-width: 1200px !important;
   border-radius: 24px;
@@ -249,7 +253,6 @@
 
 @media only screen and (max-width: 1200px) {
   .notion-page-cover-wrapper,
-  .notion-page-cover-wrapper span,
   .notion-page-cover-wrapper img {
     border-radius: 0;
   }
@@ -378,7 +381,6 @@
   border-radius: 50%;
   box-shadow: 0 8px 40px 0 rgb(0 0 0 / 21%);
 }
-.notion-page-icon-hero.notion-page-icon-image span,
 .notion-page-icon-hero.notion-page-icon-image img {
   border-radius: 50%;
 }
@@ -612,7 +614,6 @@ html {
 }
 
 .notion-app:has(.zn-article) .notion-page-cover-wrapper,
-.notion-app:has(.zn-article) .notion-page-cover-wrapper span,
 .notion-app:has(.zn-article) .notion-page-cover-wrapper img {
   height: var(--zn-cover-h) !important;
   min-height: var(--zn-cover-h) !important;

@@ -27,10 +27,8 @@ export const COURSE_URLS = {
 } as const
 
 export interface TaleCover {
-  /** 480px wide WebP. */
-  small: string
   /** 960px wide WebP. */
-  large: string
+  src: string
   width: number
   height: number
   alt: string
@@ -50,8 +48,7 @@ function cover(
   alt: string
 ): TaleCover {
   return {
-    small: `/prikazki/covers/${id}-480.webp`,
-    large: `/prikazki/covers/${id}-960.webp`,
+    src: `/prikazki/covers/${id}-960.webp`,
     width,
     height,
     alt

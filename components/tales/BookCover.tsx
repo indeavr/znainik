@@ -1,4 +1,5 @@
 import cs from 'classnames'
+import Image from 'next/image'
 
 import type { TaleCover } from '@/lib/tale-showcase'
 
@@ -22,17 +23,15 @@ export function BookCover({
       className={cs('tl-book', className)}
       style={{ aspectRatio: `${cover.width} / ${cover.height}` }}
     >
-      <img
+      <Image
         className='tl-book-art'
-        src={cover.small}
-        srcSet={`${cover.small} 480w, ${cover.large} 960w`}
+        src={cover.src}
         sizes={sizes}
         width={cover.width}
         height={cover.height}
+        quality={100}
         alt={cover.alt}
-        loading={priority ? 'eager' : 'lazy'}
-        decoding='async'
-        fetchPriority={priority ? 'high' : undefined}
+        priority={priority}
       />
       <span className='tl-book-spine' aria-hidden='true' />
       <span className='tl-book-pages' aria-hidden='true' />

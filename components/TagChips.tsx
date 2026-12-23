@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import * as React from 'react'
 
@@ -29,7 +30,13 @@ export function TagChips({
           data-active={activeTag ? activeTag === tag : undefined}
         >
           <span className='zn-chip-icon'>
-            <img src={getTagIcon(tag)} alt={tag} loading='lazy' />
+            <Image
+              src={getTagIcon(tag)}
+              alt={tag}
+              width={24}
+              height={24}
+              sizes='24px'
+            />
           </span>
           <span className='zn-chip-label'>{tag}</span>
           {typeof count === 'number' && (
