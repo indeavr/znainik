@@ -86,7 +86,7 @@ export function PageHead({
       url: origin,
       logo: {
         '@type': 'ImageObject',
-        url: new URL(brand.logos.appIcon, origin).toString()
+        url: new URL(brand.logo, origin).toString()
       }
     },
     ...(topics.length ? { articleSection: topics } : {}),

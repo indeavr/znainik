@@ -20,6 +20,8 @@ export interface Article {
   cover: string | null
   /** Which part of a tall cover to show, as chosen in Notion: 1 is its top, 0 its bottom. */
   coverPosition?: number | null
+  /** Its width divided by its height, once it has been measured. */
+  coverRatio?: number
   emoji: string | null
   /** Unix epoch (ms) used for ordering; null when no date property exists. */
   date: number | null

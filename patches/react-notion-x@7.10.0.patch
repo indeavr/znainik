@@ -1,0 +1,80 @@
+diff --git a/build/index.js b/build/index.js
+index cbcb3b3c0594ca78a50799c05e3b33687a8a7609..4151fbf805a5ca83a602dde1f623b5cccf8fc6fc 100644
+--- a/build/index.js
++++ b/build/index.js
+@@ -1141,6 +1141,7 @@ function LinkMentionPreview({ metadata }) {
+       "img",
+       {
+         className: "notion-link-mention-preview-thumbnail",
++        loading: "lazy",
+         src: metadata.thumbnail_url,
+         alt: metadata.title,
+         referrerPolicy: "same-origin"
+@@ -1154,6 +1155,7 @@ function LinkMentionPreview({ metadata }) {
+           "img",
+           {
+             className: "notion-link-mention-preview-icon",
++            loading: "lazy",
+             src: metadata.icon_url,
+             alt: metadata.link_provider,
+             referrerPolicy: "same-origin"
+diff --git a/build/third-party/code.js b/build/third-party/code.js
+index d332ae72a7063d61c03d52557646ea359c4e19a8..05536801ee455a80f4cd3dc29e923a444fd6a739 100644
+--- a/build/third-party/code.js
++++ b/build/third-party/code.js
+@@ -2055,6 +2055,7 @@ function LinkMentionPreview({ metadata }) {
+       "img",
+       {
+         className: "notion-link-mention-preview-thumbnail",
++        loading: "lazy",
+         src: metadata.thumbnail_url,
+         alt: metadata.title,
+         referrerPolicy: "same-origin"
+@@ -2068,6 +2069,7 @@ function LinkMentionPreview({ metadata }) {
+           "img",
+           {
+             className: "notion-link-mention-preview-icon",
++            loading: "lazy",
+             src: metadata.icon_url,
+             alt: metadata.link_provider,
+             referrerPolicy: "same-origin"
+diff --git a/build/third-party/collection.js b/build/third-party/collection.js
+index 97e229d35a279eaac12c619056a644a236e48b2e..c5b45e0a901535d3e7754ff63a1c058db6f422ab 100644
+--- a/build/third-party/collection.js
++++ b/build/third-party/collection.js
+@@ -643,6 +643,7 @@ function LinkMentionPreview({ metadata }) {
+       "img",
+       {
+         className: "notion-link-mention-preview-thumbnail",
++        loading: "lazy",
+         src: metadata.thumbnail_url,
+         alt: metadata.title,
+         referrerPolicy: "same-origin"
+@@ -656,6 +657,7 @@ function LinkMentionPreview({ metadata }) {
+           "img",
+           {
+             className: "notion-link-mention-preview-icon",
++            loading: "lazy",
+             src: metadata.icon_url,
+             alt: metadata.link_provider,
+             referrerPolicy: "same-origin"
+diff --git a/build/third-party/equation.js b/build/third-party/equation.js
+index 44fc68ac8172767c002ad529e96ba020edea4426..8e04ce729aa86c31445ed48168fb68c6ef98e9e9 100644
+--- a/build/third-party/equation.js
++++ b/build/third-party/equation.js
+@@ -420,6 +420,7 @@ function LinkMentionPreview({ metadata }) {
+       "img",
+       {
+         className: "notion-link-mention-preview-thumbnail",
++        loading: "lazy",
+         src: metadata.thumbnail_url,
+         alt: metadata.title,
+         referrerPolicy: "same-origin"
+@@ -433,6 +434,7 @@ function LinkMentionPreview({ metadata }) {
+           "img",
+           {
+             className: "notion-link-mention-preview-icon",
++            loading: "lazy",
+             src: metadata.icon_url,
+             alt: metadata.link_provider,
+             referrerPolicy: "same-origin"

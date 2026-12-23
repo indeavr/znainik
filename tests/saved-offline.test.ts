@@ -7,7 +7,6 @@ import {
   buildIdOf,
   emptyIndex,
   isStale,
-  pictureUrlsInHtml,
   type SavedIndex,
   staticAssetsInHtml,
   urlsToKeep
@@ -143,34 +142,4 @@ void test('the worker leaves live data to the network', () => {
   assert.equal(live('/_next/static/chunks/main.js'), false)
   assert.equal(live('/_next/image?url=x&w=64&q=75'), false)
   assert.equal(live('/logo/logo-circle.png'), false)
-})
-
-const pictureAt = (name: string, w: number) =>
-  `/_next/image?url=https%3A%2F%2Fapp.notion.com%2Fimage%2F${name}&amp;w=${w}&amp;q=75`
-
-const plain = (url: string) => url.replaceAll('&amp;', '&')
-
-void test('each optimised picture is saved once, in the size this screen loads', () => {
-  const html = [
-    `<img srcSet="${pictureAt('a', 1200)} 1x, ${pictureAt('a', 3840)} 2x" src="${pictureAt('a', 3840)}"/>`,
-    `<noscript><img srcSet="${pictureAt('b', 828)} 1x, ${pictureAt('b', 1920)} 2x"/></noscript>`,
-    `<link rel="preload" as="image" imageSrcSet="${pictureAt('a', 1200)} 1x, ${pictureAt('a', 3840)} 2x"/>`,
-    `<img srcset="${pictureAt('c', 640)} 640w, ${pictureAt('c', 1080)} 1080w, ${pictureAt('c', 1920)} 1920w"/>`,
-    '<img srcset="/logo/a.png 1x, /logo/a@2x.png 2x"/>'
-  ].join('')
-  assert.deepEqual(pictureUrlsInHtml(html, 3, 390), [
-    plain(pictureAt('a', 3840)),
-    plain(pictureAt('b', 1920)),
-    plain(pictureAt('c', 1920))
-  ])
-  assert.deepEqual(pictureUrlsInHtml(html, 1, 1280), [
-    plain(pictureAt('a', 1200)),
-    plain(pictureAt('b', 828)),
-    plain(pictureAt('c', 1920))
-  ])
-  assert.deepEqual(pictureUrlsInHtml(html, 1, 600), [
-    plain(pictureAt('a', 1200)),
-    plain(pictureAt('b', 828)),
-    plain(pictureAt('c', 640))
-  ])
 })

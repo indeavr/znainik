@@ -9,15 +9,6 @@
   position: relative;
 }
 
-.backgroundImage {
-  position: absolute;
-  inset: 0;
-  background-image: url('/images/tao-bg.jpg');
-  background-size: cover;
-  background-position: center;
-  opacity: 0.1;
-}
-
 .backgroundGradient {
   position: absolute;
   inset: 0;

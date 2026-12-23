@@ -146,6 +146,7 @@ export default function OracleCardPage({ card, previous, next }: CardProps) {
                     width={painting.width}
                     height={painting.height}
                     sizes='(max-width: 760px) 92vw, 680px'
+                    quality={100}
                   />
                   <figcaption>
                     <p>{painting.reflection}</p>

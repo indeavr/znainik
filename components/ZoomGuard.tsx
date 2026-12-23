@@ -1,9 +1,42 @@
 import * as React from 'react'
 
+/** medium-zoom opens a picture up to twice its own size, if the screen has room for that. */
+const fillsTheScreen = (picture: HTMLImageElement) =>
+  2 * Number(picture.getAttribute('width')) >= window.innerWidth ||
+  2 * Number(picture.getAttribute('height')) >= window.innerHeight
+
+/**
+ * On the page a picture has only the dots that its place there needs. Tapped, it opens with them at
+ * once, and becomes sharp for a closer look when a larger size comes.
+ */
+async function openInDetail(picture: HTMLImageElement) {
+  // A drawing is opened as large as the screen, whatever the size of its file.
+  const zoomSrc = `${picture.currentSrc}#.svg`
+  picture.dataset.zoomSrc = zoomSrc
+
+  const detailed = new Image()
+  detailed.sizes = '200vw'
+  detailed.srcset = picture.srcset
+  try {
+    await detailed.decode()
+  } catch {
+    return
+  }
+  const opened = document.querySelectorAll<HTMLImageElement>(
+    '.medium-zoom-image--opened'
+  )
+  for (const copy of opened) {
+    if (copy.dataset.zoomSrc === zoomSrc && !copy.srcset) {
+      copy.src = detailed.currentSrc
+    }
+  }
+}
+
 /**
  * Article images open full screen with medium-zoom (inside react-notion-x). A broken image
  * can leave that viewer half-open, covering the page with no way to close it on a phone.
  * This guard keeps broken images from opening it, and makes any tap close an open viewer.
+ * It also lets the viewer open at once, and brings the picture in full detail after that.
  */
 export function ZoomGuard() {
   React.useEffect(() => {
@@ -28,15 +61,18 @@ export function ZoomGuard() {
 
     const onClick = (event: MouseEvent) => {
       const target = event.target
-      // A broken image does not open.
       if (
         target instanceof HTMLImageElement &&
         target.classList.contains('medium-zoom-image') &&
-        !document.body.classList.contains('medium-zoom--opened') &&
-        broken(target)
+        !document.body.classList.contains('medium-zoom--opened')
       ) {
-        event.preventDefault()
-        event.stopImmediatePropagation()
+        // A broken image does not open.
+        if (broken(target)) {
+          event.preventDefault()
+          event.stopImmediatePropagation()
+        } else if (target.srcset && fillsTheScreen(target)) {
+          void openInDetail(target)
+        }
         return
       }
       // An open viewer closes on any tap; if it is still there shortly after, close it by hand.

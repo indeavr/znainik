@@ -4,6 +4,7 @@ import { uuidToId } from 'notion-utils'
 import { isEngagementPersisted, sql } from '../engagement-db'
 import { type Article } from '../get-articles'
 import { getNotionBlockValue } from '../get-notion-block-value'
+import { optionalWork } from '../optional-work'
 import { articleSections } from './article-text'
 import {
   createSearchIndex,
@@ -15,10 +16,6 @@ import {
 const VERSION = 1
 /** How long a search may miss what was just published. */
 const FRESH_MS = 5 * 60_000
-/** An article is shown even when its text cannot be kept in time. */
-const PATIENCE_MS = 3000
-/** After a failure the next pages do not wait for the database either. */
-const PAUSE_MS = 60_000
 
 /** Without a database (local work) the texts live as long as the process. */
 const shared = globalThis as typeof globalThis & {
@@ -89,26 +86,7 @@ async function forgetOthers(articles: Article[]) {
   `
 }
 
-let pausedUntil = 0
-
-/** Search is never a reason for a page not to be made. */
-async function quietly(work: () => Promise<void>) {
-  if (Date.now() < pausedUntil) return
-  let timer: NodeJS.Timeout | undefined
-  try {
-    await Promise.race([
-      work(),
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error('too slow')), PATIENCE_MS)
-      })
-    ])
-  } catch (err) {
-    pausedUntil = Date.now() + PAUSE_MS
-    console.warn('search texts:', err instanceof Error ? err.message : err)
-  } finally {
-    clearTimeout(timer)
-  }
-}
+const quietly = optionalWork('search texts')
 
 /** Remembers what a published article says, for searching in it. Called when its page is made. */
 export async function keepArticleText(

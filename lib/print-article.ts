@@ -6,13 +6,11 @@
  * every picture loads, and a dark theme gives way to the light one. The toggles
  * and the theme come back when the dialog closes. Ctrl+P / ⌘P gets the same,
  * minus the wait for pictures, which the browser does not allow.
- *
- * Pictures further down are blurred placeholders until they scroll into view, and
- * their real address is only in the server's HTML (in a <noscript> the browser
- * empties), so it is read from there: the live page, or the saved copy offline.
  */
 
 const PICTURE_WAIT_MS = 6000
+/** Across a page of A4 this is about 300 dots to the inch: as sharp as the letters. */
+const PAPER_DOTS = 2048
 
 let restore: (() => void) | null = null
 
@@ -51,8 +49,12 @@ export async function printArticle(): Promise<void> {
   ]
   for (const picture of pictures) {
     if (picture.loading === 'lazy') picture.loading = 'eager'
+    if (picture.srcset) {
+      picture.sizes = `${Math.floor(PAPER_DOTS / window.devicePixelRatio)}px`
+    }
   }
-  await revealPlaceholders(pictures).catch(() => {})
+  // The browser starts on the new sizes a moment later.
+  await new Promise((resolve) => window.setTimeout(resolve))
   await Promise.race([
     Promise.all(pictures.map(loaded)),
     new Promise((resolve) => window.setTimeout(resolve, PICTURE_WAIT_MS))
@@ -62,51 +64,8 @@ export async function printArticle(): Promise<void> {
   if (!('onafterprint' in window)) finish()
 }
 
-/** Gives each blurred placeholder the address the server meant for it. */
-async function revealPlaceholders(pictures: HTMLImageElement[]): Promise<void> {
-  const placeholders = pictures.filter((picture) =>
-    picture.src.startsWith('data:')
-  )
-  if (placeholders.length === 0) return
-  const html = await serverHtml()
-  if (!html) return
-  const page = new DOMParser().parseFromString(html, 'text/html')
-  for (const picture of placeholders) {
-    const block = [
-      ...(picture.closest('[class*="notion-block-"]')?.classList ?? [])
-    ].find((name) => name.startsWith('notion-block-'))
-    // DOMParser runs no scripts, so <noscript> holds a real <img> there.
-    const real = block
-      ? page.querySelector<HTMLImageElement>(`.${block} noscript img`)
-      : null
-    const src = real?.getAttribute('src')
-    if (!real || !src) continue
-    picture.style.filter = ''
-    picture.style.backgroundImage = ''
-    picture.srcset = real.getAttribute('srcset') ?? ''
-    picture.src = src
-  }
-}
-
-/** This page as the server sent it; a saved copy is read from the device. */
-async function serverHtml(): Promise<string | null> {
-  try {
-    if (location.pathname.startsWith('/zapazeni/') && 'caches' in window) {
-      const saved = await caches.match(location.pathname)
-      if (saved) return await saved.text()
-    }
-    const response = await fetch(location.pathname, {
-      credentials: 'same-origin'
-    })
-    return response.ok ? await response.text() : null
-  } catch {
-    return null
-  }
-}
-
 function loaded(picture: HTMLImageElement): Promise<void> {
-  if (picture.complete && !picture.src.startsWith('data:'))
-    return Promise.resolve()
+  if (picture.complete) return Promise.resolve()
   return new Promise((resolve) => {
     picture.addEventListener('load', () => resolve(), { once: true })
     picture.addEventListener('error', () => resolve(), { once: true })

@@ -85,7 +85,6 @@ export default function TaoTeChingOracle() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.backgroundImage}></div>
       <div className={styles.backgroundGradient}></div>
       
       <div className={styles.backNav}>

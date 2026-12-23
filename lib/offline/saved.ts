@@ -11,7 +11,6 @@ import {
   buildIdOf,
   emptyIndex,
   isStale,
-  pictureUrlsInHtml,
   SAVED_LIST_PATH,
   type SavedArticle,
   savedCopyPath,
@@ -26,9 +25,11 @@ const CACHE = 'izvor-zapazeni-v1'
 const INDEX_URL = `${SAVED_LIST_PATH}/__index.json`
 const WORKER_URL = '/zapazeni-sw.js'
 const CHANGE_EVENT = 'izvor:saved-change'
-// A format every current browser shows; the page's own pictures may be AVIF.
-const IMAGE_ACCEPT = 'image/webp,image/png,image/jpeg,image/*;q=0.8,*/*;q=0.5'
 const IMAGE_WAIT_MS = 15_000
+const IMAGE_ACCEPT = 'image/webp,image/png,image/jpeg,image/*;q=0.8,*/*;q=0.5'
+/** One dot of AVIF, the lightest format there is: a browser that opens it can keep the pictures so. */
+const AVIF_DOT =
+  'data:image/avif;base64,AAAAHGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZgAAAOptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAAA5waXRtAAAAAAABAAAAImlsb2MAAAAAREAAAQABAAAAAAEOAAEAAAAAAAAAFQAAACNpaW5mAAAAAAABAAAAFWluZmUCAAAAAAEAAGF2MDEAAAAAamlwcnAAAABLaXBjbwAAABNjb2xybmNseAABAA0ABoAAAAAMYXYxQ4EgAgAAAAAUaXNwZQAAAAAAAAABAAAAAQAAABBwaXhpAAAAAAMICAgAAAAXaXBtYQAAAAAAAAABAAEEAYIDBAAAAB1tZGF0EgAKBzgABhAQ0GkyCB+QAABAAK/m'
 
 export function canSaveOffline(): boolean {
   return (
@@ -62,7 +63,7 @@ export async function getSaved(slug: string): Promise<SavedArticle | null> {
 
 /**
  * Saves the article open on this page: its HTML as the server sends it, what that
- * HTML and the page loaded, and every picture in the text (lazy ones included).
+ * HTML and the page loaded, and every picture (lazy ones included).
  */
 export async function saveArticle(
   meta: { slug: string; title: string; minutes: number },
@@ -75,20 +76,12 @@ export async function saveArticle(
   const html = await fetchText(`/${meta.slug}`)
   const buildId = buildIdOf(html) ?? ''
   const sameBuild = buildId === currentBuildId()
-  const pictures = unique(
-    [
-      ...(await articlePictures()),
-      ...pictureUrlsInHtml(
-        html,
-        window.devicePixelRatio || 1,
-        window.innerWidth
-      )
-    ].map((url) => new URL(url, location.origin).href)
-  )
+  const pictures = await articlePictures()
+  const accept = await imageAccept()
   const assets = unique([
     ...staticAssetsInHtml(html),
-    // Chunks loaded after the start (lazy parts of the page) and the header logos;
-    // only from this build, or they would not match the saved HTML.
+    // Chunks loaded after the start (lazy parts of the page); only from this build,
+    // or they would not match the saved HTML.
     ...(sameBuild ? loadedAssets() : [])
   ])
 
@@ -110,7 +103,7 @@ export async function saveArticle(
     tick()
   })
   const stored = await inPool(pictures, 4, async (url) => {
-    const ok = await store(cache, url, false)
+    const ok = await store(cache, url, false, accept)
     tick()
     return ok ? url : null
   })
@@ -200,18 +193,18 @@ async function fetchText(url: string): Promise<string> {
 async function store(
   cache: Cache,
   url: string,
-  required: boolean
+  required: boolean,
+  accept?: string
 ): Promise<boolean> {
   try {
     const target = new URL(url, location.origin)
     const sameOrigin = target.origin === location.origin
     if (sameOrigin && (await cache.match(target.href, { ignoreVary: true })))
       return true
-    const picture = !target.pathname.startsWith('/_next/static/')
     const response = sameOrigin
       ? await fetch(target.href, {
           credentials: 'same-origin',
-          headers: picture ? { Accept: IMAGE_ACCEPT } : undefined
+          headers: accept ? { Accept: accept } : undefined
         })
       : await fetchOtherSite(target.href)
     if (response.type !== 'opaque' && !response.ok)
@@ -225,21 +218,35 @@ async function store(
 }
 
 /**
- * Notion's own pictures (those without a size of their own on the page). Its host
- * allows no reading from other sites, so they are kept as they come: the page can
- * show them, but not look inside.
+ * The pictures that come straight from Notion (the moving ones). Its host allows no
+ * reading from other sites, so they are kept as they come: the page can show them,
+ * but not look inside.
  */
 function fetchOtherSite(url: string): Promise<Response> {
   return fetch(url, { mode: 'no-cors', credentials: 'omit' })
 }
 
-/** The pictures the page has loaded or can load now (Notion's own, the cover). */
+/** The formats this browser shows, the lightest first. */
+async function imageAccept(): Promise<string> {
+  const dot = new Image()
+  dot.src = AVIF_DOT
+  const avif = await dot.decode().then(
+    () => true,
+    () => false
+  )
+  return avif ? `image/avif,${IMAGE_ACCEPT}` : IMAGE_ACCEPT
+}
+
+/**
+ * The pictures of the page, each in the size the browser picks for this screen, as it
+ * will again when it opens the saved copy.
+ */
 async function articlePictures(): Promise<string[]> {
   const images = [
     ...document.querySelectorAll<HTMLImageElement>(
-      'img.notion-page-cover, .notion-page-content img'
+      'img.notion-page-cover, .notion-page-content img, .zn-related img'
     )
-  ].filter((image) => !image.closest('.zn-related'))
+  ]
   for (const image of images) {
     if (image.loading === 'lazy') image.loading = 'eager'
   }
@@ -268,7 +275,7 @@ function loadedAssets(): string[] {
     .filter(
       (url) =>
         url.origin === location.origin &&
-        /^\/(?:_next\/static|logo)\//.test(url.pathname)
+        url.pathname.startsWith('/_next/static/')
     )
     .map((url) => url.pathname + url.search)
 }

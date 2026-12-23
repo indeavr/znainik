@@ -4,8 +4,7 @@ import { brand } from '../lib/brand'
 
 export default class MyDocument extends Document {
   override render() {
-    const icon = brand.logos.icon
-    const appIcon = brand.logos.appIcon
+    const { icons } = brand
     const { page } = this.props.__NEXT_DATA__
     const manifest =
       page === '/zapazeni' ? '/zapazeni.webmanifest' : '/manifest.json'
@@ -13,12 +12,14 @@ export default class MyDocument extends Document {
     return (
       <Html lang='bg'>
         <Head>
-          <link rel='shortcut icon' href={icon} />
-          <link rel='icon' type='image/png' sizes='32x32' href={icon} />
-          <link rel='icon' type='image/png' sizes='16x16' href={icon} />
-          <link rel='icon' type='image/png' sizes='128x128' href={icon} />
-          <link rel='icon' type='image/png' sizes='180x180' href={appIcon} />
-          <link rel='icon' type='image/png' sizes='512x512' href={appIcon} />
+          <link rel='icon' type='image/png' sizes='48x48' href={icons.tab} />
+          <link
+            rel='icon'
+            type='image/png'
+            sizes='192x192'
+            href={icons.large}
+          />
+          <link rel='apple-touch-icon' sizes='180x180' href={icons.home} />
 
           <link rel='manifest' href={manifest} />
 
@@ -28,11 +29,6 @@ export default class MyDocument extends Document {
             href='https://fonts.gstatic.com'
             crossOrigin='anonymous'
           />
-
-          <link rel='preload' href={icon} as='image' />
-
-          <link rel='apple-touch-icon' href={appIcon} />
-          <link rel='apple-touch-icon' sizes='180x180' href={appIcon} />
 
           {/* What an admin writes in a letter is not recorded. */}
           {page !== '/pisma' && (
