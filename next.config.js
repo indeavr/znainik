@@ -77,7 +77,9 @@ const createNextConfig = (phase) =>
         { protocol: 'https', hostname: 'pbs.twimg.com' },
         { protocol: 'https', hostname: 's3.us-west-2.amazonaws.com' }
       ],
-      formats: ['image/avif', 'image/webp'],
+      // AVIF alone: Safari names WebP first, and Vercel gives out the first format it knows, so
+      // iPhones got files three times heavier. A browser without AVIF still gets a picture.
+      formats: ['image/avif'],
       // 720 is the text of an article on an ordinary monitor, 960 to 1440 on phones and enlarged
       // screens. 2400 is a cover on a sharp screen, 512 a card on a phone. The rest are the
       // defaults, for pages that are already open.
