@@ -418,6 +418,7 @@ export default function HomePage({ articles, tags }: HomeProps) {
                   alt=''
                   fill
                   sizes='(max-width: 640px) 290px, 330px'
+                  quality={100}
                 />
               </div>
               <div>
@@ -436,6 +437,7 @@ export default function HomePage({ articles, tags }: HomeProps) {
                   alt=''
                   fill
                   sizes='(max-width: 640px) 110px, 200px'
+                  quality={100}
                 />
               </div>
               <div>
@@ -454,6 +456,7 @@ export default function HomePage({ articles, tags }: HomeProps) {
                   alt=''
                   fill
                   sizes='(max-width: 640px) 290px, 330px'
+                  quality={100}
                 />
               </div>
               <div>

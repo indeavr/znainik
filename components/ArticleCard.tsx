@@ -19,7 +19,7 @@ const COVER_WIDTHS = {
   default: ['100vw', '50vw', '400px'],
   lead: ['100vw', '600px', '600px'],
   compact: ['220px', '280px', '280px'],
-  catalog: ['180px', '50vw', '400px']
+  catalog: ['170px', '50vw', '400px']
 }
 
 /** A cover wider than usual is cut more, so it is drawn wider still. */
