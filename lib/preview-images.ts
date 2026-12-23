@@ -10,6 +10,7 @@ import {
   defaultPageIcon,
   isPreviewImageSupportEnabled
 } from './config'
+import { type Article } from './get-articles'
 import { mapImageUrl } from './map-image-url'
 import {
   type Pictures,
@@ -51,6 +52,19 @@ export async function withPreviewImages(
   )
   await rememberPictures(measured)
   return { ...recordMap, preview_images: { ...known, ...measured } }
+}
+
+/** The articles with the proportions of their covers, measured when the page of each was made. */
+export async function withCoverRatios(articles: Article[]): Promise<Article[]> {
+  const known = await rememberedPictures(
+    articles.flatMap(({ cover }) => (cover ? [normalizeUrl(cover)] : []))
+  )
+  return articles.map((article) => {
+    const cover = article.cover && known[normalizeUrl(article.cover)]
+    return cover
+      ? { ...article, coverRatio: cover.originalWidth / cover.originalHeight }
+      : article
+  })
 }
 
 export async function measurePicture(

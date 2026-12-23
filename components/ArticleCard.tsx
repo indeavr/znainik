@@ -9,12 +9,26 @@ import { type SearchMatch } from '@/lib/search/search'
 
 import { articlePath, FoundText } from './FoundText'
 
-/** How wide a cover is drawn: more than its frame, which cuts it, where the frame is taller. */
-const COVER_SIZES = {
-  default: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px',
-  lead: '(max-width: 640px) 100vw, 600px',
-  compact: '(max-width: 640px) 220px, 280px',
-  catalog: '(max-width: 640px) 180px, (max-width: 1024px) 50vw, 400px'
+const USUAL_RATIO = 16 / 9
+
+/**
+ * How wide a cover of the usual proportions is drawn on a phone, a tablet and a computer. Where its
+ * frame is taller, that is more than the frame, which cuts it.
+ */
+const COVER_WIDTHS = {
+  default: ['100vw', '50vw', '400px'],
+  lead: ['100vw', '600px', '600px'],
+  compact: ['220px', '280px', '280px'],
+  catalog: ['180px', '50vw', '400px']
+}
+
+/** A cover wider than usual is cut more, so it is drawn wider still. */
+function coverSizes(variant: keyof typeof COVER_WIDTHS, ratio = USUAL_RATIO) {
+  const more = Math.max(1, ratio / USUAL_RATIO)
+  const [phone, tablet, computer] = COVER_WIDTHS[variant].map((width) =>
+    width.replace(/\d+/, (number) => `${Math.round(Number(number) * more)}`)
+  )
+  return `(max-width: 640px) ${phone}, (max-width: 1024px) ${tablet}, ${computer}`
 }
 
 function formatDate(date: number | null): string | null {
@@ -37,7 +51,7 @@ export function ArticleCard({
   match
 }: {
   article: Article
-  variant?: keyof typeof COVER_SIZES
+  variant?: keyof typeof COVER_WIDTHS
   priority?: boolean
   /** When it was found by its text: the card shows the place and opens the article there. */
   match?: SearchMatch
@@ -60,7 +74,7 @@ export function ArticleCard({
             fill
             onError={() => setFailedCover(article.cover)}
             unoptimized={comesAsItIs(article.cover)}
-            sizes={COVER_SIZES[variant]}
+            sizes={coverSizes(variant, article.coverRatio)}
             quality={100}
           />
         ) : (

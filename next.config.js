@@ -78,12 +78,12 @@ const createNextConfig = (phase) =>
         { protocol: 'https', hostname: 's3.us-west-2.amazonaws.com' }
       ],
       formats: ['image/avif', 'image/webp'],
-      // 960 to 1440 are what the text of an article needs on phones and computers, 2400 is a cover
-      // on a sharp screen, 512 a card on a phone. The rest are the defaults, for pages that are
-      // already open.
+      // 720 is the text of an article on an ordinary monitor, 960 to 1440 on phones and enlarged
+      // screens. 2400 is a cover on a sharp screen, 512 a card on a phone. The rest are the
+      // defaults, for pages that are already open.
       imageSizes: [16, 32, 48, 64, 96, 128, 256, 384, 512],
       deviceSizes: [
-        640, 750, 828, 960, 1080, 1200, 1320, 1440, 1920, 2048, 2400, 3840
+        640, 720, 750, 828, 960, 1080, 1200, 1320, 1440, 1920, 2048, 2400, 3840
       ],
       // The pictures of the articles are prepared at 100: the right size saves far more than
       // a worse picture would.

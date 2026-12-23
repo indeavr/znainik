@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { type ExtendedRecordMap } from 'notion-types'
+import { type Block, type ExtendedRecordMap } from 'notion-types'
 import sharp from 'sharp'
 
+import { type Article } from '../lib/get-articles'
 import { getNotionBlockValue } from '../lib/get-notion-block-value'
+import { mapImageUrl } from '../lib/map-image-url'
 import { withEmojiPictures } from '../lib/notion-record-map'
 import {
   comesAsItIs,
@@ -12,7 +14,11 @@ import {
   lighterPictureUrl,
   textPictureSizes
 } from '../lib/pictures'
-import { measurePicture, withPreviewImages } from '../lib/preview-images'
+import {
+  measurePicture,
+  withCoverRatios,
+  withPreviewImages
+} from '../lib/preview-images'
 
 const PAGE = '20000000-0000-0000-0000-000000000000'
 const PICTURE = '20000000-0000-0000-0000-000000000001'
@@ -51,9 +57,11 @@ void test('a cover is as wide as the screen, or wider when its sides are cut', (
 
 const sizes = (picture: object, column?: object) =>
   textPictureSizes(address(PICTURE), page(picture, column))
+const WHOLE_TEXT =
+  '(min-width: 800px) and (max-resolution: 1dppx) 720px, (min-width: 800px) 960px, 100vw'
 
 void test('a picture in the text asks for the width it is drawn at, and a third more', () => {
-  assert.equal(sizes({}), '(min-width: 800px) 960px, 100vw')
+  assert.equal(sizes({}), WHOLE_TEXT)
   assert.equal(
     sizes({ format: { block_width: 360 } }),
     '(min-width: 800px) 480px, 100vw'
@@ -61,7 +69,7 @@ void test('a picture in the text asks for the width it is drawn at, and a third 
   // Notion keeps the old width of a picture that was made as wide as the page.
   assert.equal(
     sizes({ format: { block_width: 360, block_page_width: true } }),
-    '(min-width: 800px) 960px, 100vw'
+    WHOLE_TEXT
   )
   assert.equal(
     sizes({ parent_id: COLUMN }),
@@ -78,9 +86,11 @@ void test('a picture in the text asks for the width it is drawn at, and a third 
 })
 
 void test('a picture that is not a block of the page takes the whole text', () => {
-  const whole = '(min-width: 800px) 960px, 100vw'
-  assert.equal(textPictureSizes('https://example.com/a.jpg', page({})), whole)
-  assert.equal(textPictureSizes(address('9'.repeat(32)), page({})), whole)
+  assert.equal(
+    textPictureSizes('https://example.com/a.jpg', page({})),
+    WHOLE_TEXT
+  )
+  assert.equal(textPictureSizes(address('9'.repeat(32)), page({})), WHOLE_TEXT)
 })
 
 void test('moving pictures and drawings come as they are, the moving ones in the lighter copy', () => {
@@ -188,5 +198,21 @@ void test('each picture of a page is measured once, however many times the page 
     const second = await withPreviewImages(page({}))
     assert.deepEqual(second.preview_images, first.preview_images)
     assert.equal(asked.length, before)
+  })
+})
+
+void test('a card learns the proportions of a cover from the page of its article', async () => {
+  const source = 'https://example.com/wide.jpg'
+  const cover = mapImageUrl(source, { id: PICTURE } as Block)
+  const file = await painting(600, 200).toBuffer()
+  await served(file, async () => {
+    const articles = [{ cover }, { cover: null }] as Partial<Article>[]
+    assert.deepEqual(await withCoverRatios(articles as Article[]), articles)
+
+    await withPreviewImages(page({ format: { page_cover: source } }))
+    assert.deepEqual(await withCoverRatios(articles as Article[]), [
+      { cover, coverRatio: 3 },
+      { cover: null }
+    ])
   })
 })

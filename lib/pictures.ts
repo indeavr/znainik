@@ -11,7 +11,7 @@ const TEXT_WIDTH = 720
 const PHONE_COVER = 1.618
 /**
  * A browser fits a picture into its place more softly than it was prepared. A third more dots
- * than the place has keep it as sharp as its original on an ordinary monitor too.
+ * than the place has keep it sharp.
  */
 const SPARE = 4 / 3
 
@@ -42,7 +42,13 @@ export function textPictureSizes(
     block?.format ?? {}
   const own =
     block_width && !block_page_width && !block_full_width ? block_width : room
-  return `(min-width: 800px) ${Math.round(Math.min(room, own) * SPARE)}px, 100vw`
+  const width = Math.min(room, own)
+  // An ordinary monitor gets a picture as wide as the text dot for dot: there is nothing to fit.
+  const exact =
+    width === TEXT_WIDTH
+      ? `(min-width: 800px) and (max-resolution: 1dppx) ${TEXT_WIDTH}px, `
+      : ''
+  return `${exact}(min-width: 800px) ${Math.round(width * SPARE)}px, 100vw`
 }
 
 /** Moving pictures and drawings are not prepared in sizes: they reach the reader as they come. */
