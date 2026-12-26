@@ -1653,6 +1653,73 @@
   }
 }
 
+/* On a phone, above an article: it can be read in the app too (components/AppOffer.tsx). */
+.zn-app-offer {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  html:not([data-app-offer='closed']) .zn-app-offer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    /* The cross is as wide as a finger, its lines end where the text of the page does. */
+    padding: 9px calc(var(--page-padding-right) - 12px) 9px
+      var(--page-padding-left);
+    border-bottom: 1px solid var(--border-soft);
+    background: color-mix(in srgb, var(--spring) 9%, var(--page-bg));
+  }
+}
+
+.zn-app-offer p {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  color: var(--fg-color-3);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.zn-app-offer strong {
+  color: var(--fg-color);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+@media (max-width: 350px) {
+  .zn-app-offer span {
+    display: none;
+  }
+}
+
+.zn-app-offer a {
+  flex: none;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--spring);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.dark-mode .zn-app-offer a {
+  color: #0c2422;
+}
+
+.zn-app-offer button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -8px;
+  border: 0;
+  background: none;
+  color: var(--fg-color-3);
+}
+
 .zn-breadcrumb {
   padding-block: 1rem;
   font-size: 0.875rem;

@@ -27,7 +27,7 @@ export default siteConfig({
 
   // default notion icon and cover images for site-wide consistency (optional)
   // page-specific values will override these site-wide defaults
-  defaultPageIcon: '/logo/logo-circle.png',
+  defaultPageIcon: '/logo/izvor-192.png',
   defaultPageCover: null,
   defaultPageCoverPosition: 0.5,
 

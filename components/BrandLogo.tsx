@@ -2,12 +2,12 @@ import cs from 'classnames'
 
 import { brand } from '@/lib/brand'
 
-import sign from './logo/sign.png'
-import symbol from './logo/symbol.png'
+import izvor from './logo/izvor.svg'
+import azaira from './logo/sign.png'
 
 const LOGOS = {
-  header: { ...symbol, className: 'zn-brand-logo-symbol' },
-  wordmark: { ...sign, className: 'zn-brand-logo-wordmark' }
+  header: { ...izvor, className: 'zn-brand-logo-symbol' },
+  wordmark: { ...azaira, className: 'zn-brand-logo-wordmark' }
 }
 
 export function BrandLogo({

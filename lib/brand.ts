@@ -1,20 +1,22 @@
 /**
- * Azaira / Извор brand assets.
+ * The marks of Извор.
  *
- * The full-size marks are in public/logo. What the pages show are small copies of them, about three
- * times the size they are drawn in: the header symbol and the footer wordmark in components/logo,
- * the icons here.
+ * The sign is the one of the phone app „Извор на Азайра“ (public/izvor in the azaira repo), so that
+ * the library and the app are known by the same picture. Azaira's own marks are in public/logo; the
+ * footer shows a small copy of one.
  */
 export const brand = {
   siteName: 'Извор',
   alt: 'Azaira Извор',
   /** For search engines. */
-  logo: '/logo/logo-square-big.png',
+  logo: '/logo/izvor-512.png',
+  /** What messengers and networks show for a page without a picture of its own. */
+  preview: '/logo/izvor-preview.jpg',
   icons: {
-    /** The browser tab. */
-    tab: '/logo/icon-48.png',
-    large: '/logo/icon-192.png',
+    /** The browser tab: a simpler drawing, to be read at this size. */
+    tab: '/logo/izvor-32.png',
+    large: '/logo/izvor-192.png',
     /** The home screen of an iPhone. */
-    home: '/logo/icon-180.png'
+    home: '/apple-touch-icon.png'
   }
 } as const

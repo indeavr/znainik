@@ -1,5 +1,6 @@
 import Document, { Head, Html, Main, NextScript } from 'next/document'
 
+import { APP_OFFER_CLOSED } from '../lib/app-offer'
 import { brand } from '../lib/brand'
 
 export default class MyDocument extends Document {
@@ -12,7 +13,7 @@ export default class MyDocument extends Document {
     return (
       <Html lang='bg'>
         <Head>
-          <link rel='icon' type='image/png' sizes='48x48' href={icons.tab} />
+          <link rel='icon' type='image/png' sizes='32x32' href={icons.tab} />
           <link
             rel='icon'
             type='image/png'
@@ -77,6 +78,10 @@ export default class MyDocument extends Document {
     localStorage.setItem(storageKey, JSON.stringify(isDarkMode))
   }
 })();
+/** The offer of the app was closed: it stays away from the first moment (components/AppOffer.tsx). */
+try {
+  if (localStorage.getItem('${APP_OFFER_CLOSED}') === '1') document.documentElement.dataset.appOffer = 'closed'
+} catch (err) {}
 `
             }}
           />

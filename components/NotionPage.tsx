@@ -36,6 +36,7 @@ import { useDarkMode } from '@/lib/use-dark-mode'
 import { useHeadingInPlace } from '@/lib/use-heading-in-place'
 import { useWholeIcons } from '@/lib/use-whole-icons'
 
+import { AppOffer } from './AppOffer'
 import { ArticleEnd } from './ArticleEnd'
 import { ArticleHeader } from './ArticleHeader'
 import { ArticlePicture } from './ArticlePicture'
@@ -364,7 +365,6 @@ export function NotionPage({
   return (
     <>
       <PageHead
-        pageId={pageId}
         site={site}
         title={getPageSeoText(block, recordMap, 'title') || title}
         articleTitle={title}
@@ -389,14 +389,17 @@ export function NotionPage({
       <NotionRenderer
         header={
           isBlogPost && (
-            <nav
-              className='zn-container zn-breadcrumb'
-              aria-label='Път до статията'
-            >
-              <Link href='/'>Начало</Link>
-              <span aria-hidden='true'> / </span>
-              <span>{title}</span>
-            </nav>
+            <>
+              <AppOffer slug={slug} />
+              <nav
+                className='zn-container zn-breadcrumb'
+                aria-label='Път до статията'
+              >
+                <Link href='/'>Начало</Link>
+                <span aria-hidden='true'> / </span>
+                <span>{title}</span>
+              </nav>
+            </>
           )
         }
         bodyClassName={cs(

@@ -3,18 +3,23 @@
   "short_name": "Извор",
   "icons": [
     {
-      "src": "/logo/logo-circle.png",
+      "src": "/logo/izvor-192.png",
       "type": "image/png",
-      "sizes": "500x500"
+      "sizes": "192x192"
     },
     {
-      "src": "/logo/logo-square-big.png",
+      "src": "/logo/izvor-512.png",
       "type": "image/png",
-      "sizes": "500x500",
-      "purpose": "any maskable"
+      "sizes": "512x512"
+    },
+    {
+      "src": "/logo/izvor-maskable-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
     }
   ],
-  "theme_color": "#1e1b4b",
-  "background_color": "#1e1b4b",
+  "theme_color": "#faf7f1",
+  "background_color": "#faf7f1",
   "display": "standalone"
 }
