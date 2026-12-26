@@ -25,10 +25,7 @@ void test('Notion images use the working host while external and local images ke
     mapImageUrl('https://images.unsplash.com/photo-test', block),
     'https://images.unsplash.com/photo-test'
   )
-  assert.equal(
-    mapImageUrl('/logo/logo-circle.png', block),
-    '/logo/logo-circle.png'
-  )
+  assert.equal(mapImageUrl('/logo/izvor-192.png', block), '/logo/izvor-192.png')
 })
 
 void test('ACL validates the requested page, not whichever record happens to be first', async () => {

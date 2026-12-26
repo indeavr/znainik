@@ -22,7 +22,6 @@ export function PageHead({
   site,
   title,
   description,
-  pageId,
   image,
   url,
   isBlogPost,
@@ -59,11 +58,8 @@ export function PageHead({
     description ?? site?.description ?? config.description
   )
   const documentTitle = isBlogPost ? `${title} · ${brand.siteName}` : title
-  const generatedImage = !image
-  const isShaped = generatedImage || image?.startsWith('/snimka/')
-  const socialImageUrl = image
-    ? new URL(image, origin).toString()
-    : `${origin}/api/social-image?id=${pageId || config.rootNotionPageId}`
+  const isShaped = !image || image.startsWith('/snimka/')
+  const socialImageUrl = new URL(image || brand.preview, origin).toString()
   const datePublished = isoDate(publishedTime)
   const dateModified = isoDate(modifiedTime)
 
@@ -158,9 +154,7 @@ export function PageHead({
           )}
           {isShaped && <meta property='og:image:width' content='1200' />}
           {isShaped && <meta property='og:image:height' content='630' />}
-          {generatedImage && (
-            <meta property='og:image:type' content='image/png' />
-          )}
+          {isShaped && <meta property='og:image:type' content='image/jpeg' />}
           <meta name='twitter:image:alt' content={title} />
         </>
       ) : (

@@ -105,7 +105,8 @@
 
 /* A saved copy is for reading: likes, sharing, comments and suggestions need the
    network, so they stay out of it. */
-html[data-saved-copy] :is(.zn-comments, .zn-related, .zn-newsletter),
+html[data-saved-copy]
+  :is(.zn-app-offer, .zn-comments, .zn-related, .zn-newsletter),
 html[data-saved-copy] .zn-article-end > :not(.zn-print-source) {
   display: none;
 }

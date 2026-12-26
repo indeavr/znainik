@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "bg.azaira.izvor",
+      "sha256_cert_fingerprints": [
+        "D6:02:92:20:33:95:D0:59:6E:6A:00:1C:35:0F:BB:4C:2D:DF:27:19:62:31:66:04:88:1A:D3:B9:DA:32:81:DF",
+        "EA:EA:EB:27:85:33:02:F2:FE:6A:37:D1:2F:E5:6A:3E:A7:A5:95:DA:B2:51:86:57:77:AD:02:B3:46:8D:0B:2E",
+        "1C:26:19:85:1D:26:6F:3A:15:FC:87:99:A0:05:32:11:70:37:72:68:63:00:19:96:9A:C4:99:9B:D7:A3:7B:10"
+      ]
+    }
+  }
+]
