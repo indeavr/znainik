@@ -7,7 +7,7 @@
           { "/": "/" },
           { "/": "/statii" },
           { "/": "/statii/*" },
-          { "/": "/*/*", "exclude": true },
+          { "/": "/*/?*", "exclude": true },
           { "/": "/*.*", "exclude": true },
           { "/": "/content-calendar", "exclude": true },
           { "/": "/dao", "exclude": true },

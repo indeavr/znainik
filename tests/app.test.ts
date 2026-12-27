@@ -55,6 +55,9 @@ type Association = {
   applinks: { details: { appIDs: string[]; components: Place[] }[] }
 }
 
+/** An iPhone closes every address with a slash before it compares: /feed is read as /feed/. */
+const closed = (path: string) => path.replace(/\/?$/, '/')
+
 /** As Apple reads them: ? is one sign, * is any number of them. */
 const fits = (path: string, pattern: string): boolean => {
   if (!pattern) return !path
@@ -75,7 +78,9 @@ void test('an iPhone opens the articles in the app, and the rest here', () => {
   assert.match(appIDs.join(' '), /^[\dA-Z]{10}\.bg\.azaira\.izvor$/)
   const inApp = (path: string) => {
     // The first that fits decides.
-    const place = components.find((one) => fits(path, one['/']))
+    const place = components.find(({ '/': pattern }) =>
+      fits(closed(path), pattern.endsWith('*') ? pattern : closed(pattern))
+    )
     return !!place && !place.exclude
   }
   for (const path of ['/', '/statii', '/statii/2', '/inner-fire']) {
