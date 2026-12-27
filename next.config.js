@@ -28,6 +28,16 @@ const createNextConfig = (phase) =>
         env.VERCEL_ENV ||
         (env.NODE_ENV === 'production' ? 'production' : 'development')
     },
+    // Without an extension the file would go out as one for downloading; Apple
+    // reads only JSON there.
+    async headers() {
+      return [
+        {
+          source: '/.well-known/apple-app-site-association',
+          headers: [{ key: 'Content-Type', value: 'application/json' }]
+        }
+      ]
+    },
     async redirects() {
       return [
         // The library moved to izvor.azaira.bg when it was renamed Извор. Pages on

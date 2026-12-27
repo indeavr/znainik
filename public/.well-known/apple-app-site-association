@@ -1,0 +1,25 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["P9NSY524X3.bg.azaira.izvor"],
+        "components": [
+          { "/": "/" },
+          { "/": "/statii" },
+          { "/": "/statii/*" },
+          { "/": "/*/*", "exclude": true },
+          { "/": "/*.*", "exclude": true },
+          { "/": "/content-calendar", "exclude": true },
+          { "/": "/dao", "exclude": true },
+          { "/": "/feed", "exclude": true },
+          { "/": "/oracle", "exclude": true },
+          { "/": "/pisma", "exclude": true },
+          { "/": "/prikazki", "exclude": true },
+          { "/": "/tags", "exclude": true },
+          { "/": "/zapazeni", "exclude": true },
+          { "/": "/??*" }
+        ]
+      }
+    ]
+  }
+}

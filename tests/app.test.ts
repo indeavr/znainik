@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import sharp from 'sharp'
@@ -47,6 +47,47 @@ void test('Android can see that the app and this site belong together', () => {
     const pairs = print.split(':')
     assert.equal(pairs.length, 32)
     assert.ok(pairs.every((pair) => /^[\dA-F]{2}$/.test(pair)))
+  }
+})
+
+type Place = { '/': string; exclude?: boolean }
+type Association = {
+  applinks: { details: { appIDs: string[]; components: Place[] }[] }
+}
+
+/** As Apple reads them: ? is one sign, * is any number of them. */
+const fits = (path: string, pattern: string): boolean => {
+  if (!pattern) return !path
+  const [sign, rest] = [pattern[0]!, pattern.slice(1)]
+  if (sign === '*') {
+    return fits(path, rest) || (!!path && fits(path.slice(1), pattern))
+  }
+  return (
+    !!path && (sign === '?' || sign === path[0]) && fits(path.slice(1), rest)
+  )
+}
+
+void test('an iPhone opens the articles in the app, and the rest here', () => {
+  const { applinks } = json<Association>(
+    '/.well-known/apple-app-site-association'
+  )
+  const { appIDs, components } = applinks.details[0]!
+  assert.match(appIDs.join(' '), /^[\dA-Z]{10}\.bg\.azaira\.izvor$/)
+  const inApp = (path: string) => {
+    // The first that fits decides.
+    const place = components.find((one) => fits(path, one['/']))
+    return !!place && !place.exclude
+  }
+  for (const path of ['/', '/statii', '/statii/2', '/inner-fire']) {
+    assert.ok(inApp(path), path)
+  }
+  const pages = readdirSync(new URL('../pages', import.meta.url))
+    .map((name) => name.replace(/\.tsx$/, ''))
+    .filter((name) => !/^(\[|_|404$|api$|index$|statii$)/.test(name))
+  assert.ok(pages.includes('oracle'))
+  const others = pages.flatMap((name) => [`/${name}`, `/${name}/one`])
+  for (const path of [...others, '/api/articles']) {
+    assert.ok(!inApp(path), path)
   }
 })
 
